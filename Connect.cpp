@@ -33,7 +33,7 @@ void Con::setting(){
 	}
 };
 void Con::difset(){
-	printf("Which level of difficulty do you choose?\n[1] Easy\n[2] Medium\n[3] Hard\n[4] Impossible\n[Esc] Return");
+	printf("Which level of difficulty do you choose?\n[1] Very Easy\n[2] Easy\n[3] Medium\n[4] Hard\n[5] Impossible\n[Esc] Return");
 	int answerdif;
 	do{
 		answerdif = getch();
@@ -54,6 +54,10 @@ void Con::difset(){
 			break;
 		case 52:
 			difficulty = 4;
+			setconf();
+			break;
+		case 53:
+			difficulty = 5;
 			setconf();
 			break;
 		case 27:
@@ -80,7 +84,7 @@ void Con::setconf(){
 			}
 			break;
 		case 1:
-			printf("Mode: Single player\nDifficulty: Easy\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Very Easy\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
 			do{
 				answerconf = getch();
 			}while((answerconf != 49) && (answerconf != 50));
@@ -95,7 +99,7 @@ void Con::setconf(){
 			}
 			break;
 		case 2:
-			printf("Mode: Single player\nDifficulty: Medium\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Easy\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
 			do{
 				answerconf = getch();
 			}while((answerconf != 49) && (answerconf != 50));
@@ -110,7 +114,7 @@ void Con::setconf(){
 			}
 			break;
 		case 3:
-			printf("Mode: Single player\nDifficulty: Hard\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Medium\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
 			do{
 				answerconf = getch();
 			}while((answerconf != 49) && (answerconf != 50));
@@ -125,6 +129,21 @@ void Con::setconf(){
 			}
 			break;
 		case 4:
+			printf("Mode: Single player\nDifficulty: Hard\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			do{
+				answerconf = getch();
+			}while((answerconf != 49) && (answerconf != 50));
+			system("cls");
+			switch(answerconf){
+				case 49:
+					redturn();
+					break;
+				case 50:
+					difset();
+					break;
+			}
+			break;
+		case 5:
 			printf("Mode: Single player\nDifficulty: Impossible\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
 			do{
 				answerconf = getch();
@@ -220,19 +239,22 @@ int Con::playerchoice(){
 	return (answercol - 49);
 };	
 int Con::AIchoice(int dif){
-	if(dif > 2) dif = 2; //to delete
+	if(dif > 3) dif = 3; //to delete
 	int cy;
 	switch(dif){
 		case 1:
-			cy = easy();
+			cy = veryeasy();
 			break;
 		case 2:
-			cy = medium();
+			cy = easy();
 			break;
 		case 3:
-			cy = hard();
+			cy = medium();
 			break;
 		case 4:
+			cy = hard();
+			break;
+		case 5:
 			cy = impossible();
 			break;
 	};
@@ -368,7 +390,7 @@ void Con::drawfun(){
 		enter = getch();
 	}while(!(enter == 32));
 };
-int Con::easy(){
+int Con::veryeasy(){
 	srand(time(0));
 	int yv, y, amount = 0, score[7], max = 1, maxscore = 0;
 	char value;
@@ -438,7 +460,7 @@ int Con::easy(){
 	}
 	return yv;
 };
-int Con::medium(){
+int Con::easy(){
 	srand(time(0));
 	int yv, y, amount = 0, score[7], max = 1, maxscore = 0;
 	char value, firstvalue;
@@ -474,13 +496,7 @@ int Con::medium(){
 							amount += 20;
 							if((i + 3 >= 0) && (i + 3 <= 6)){
 								value = board[i + 3][y];
-								if(value == firstvalue){
-									amount += 40;
-									if((i + 4 >= 0) && (i + 4 <= 6)){
-										value = board[i + 4][y];
-										if(value == firstvalue) amount += 80;
-									}
-								}
+								if(value == firstvalue) amount += 40;
 							}
 						} 
 					}	
@@ -497,13 +513,7 @@ int Con::medium(){
 							amount += 20;
 							if((i - 3 >= 0) && (i - 3 <= 6)){
 								value = board[i - 3][y];
-								if(value == firstvalue){
-									amount += 40;
-									if((i - 4 >= 0) && (i - 4 <= 6)){
-										value = board[i - 4][y];
-										if(value == firstvalue) amount += 80;
-									}
-								}
+								if(value == firstvalue) amount += 40;
 							}
 						} 
 					}	
@@ -520,13 +530,7 @@ int Con::medium(){
 							amount += 20;
 							if((y + 3 >= 0) && (y + 3 <= 5)){
 								value = board[i][y + 3];
-								if(value == firstvalue){
-									amount += 40;
-									if((y + 4 >= 0) && (y + 4 <= 5)){
-										value = board[i][y + 4];
-										if(value == firstvalue) amount += 80;
-									}
-								}
+								if(value == firstvalue) amount += 40;
 							}
 						} 
 					}	
@@ -543,13 +547,7 @@ int Con::medium(){
 							amount += 20;
 							if((i + 3 >= 0) && (i + 3 <= 6) && (y + 3 >= 0) && (y + 3 <= 5)){
 								value = board[i + 3][y + 3];
-								if(value == firstvalue){
-									amount += 40;
-									if((i + 4 >= 0) && (i + 4 <= 6) && (y + 4 >= 0) && (y + 4 <= 5)){
-										value = board[i + 4][y + 4];
-										if(value == firstvalue) amount += 80;
-									}
-								}
+								if(value == firstvalue) amount += 40;
 							}
 						} 
 					}	
@@ -566,13 +564,7 @@ int Con::medium(){
 							amount += 20;
 							if((i - 3 >= 0) && (i - 3 <= 6) && (y - 3 >= 0) && (y - 3 <= 5)){
 								value = board[i - 3][y - 3];
-								if(value == firstvalue){
-									amount += 40;
-									if((i - 4 >= 0) && (i - 4 <= 6) && (y - 4 >= 0) && (y - 4 <= 5)){
-										value = board[i - 4][y - 4];
-										if(value == firstvalue) amount += 80;
-									}
-								}
+								if(value == firstvalue) amount += 40;
 							}
 						} 
 					}	
@@ -589,13 +581,7 @@ int Con::medium(){
 							amount += 20;
 							if((i + 3 >= 0) && (i + 3 <= 6) && (y - 3 >= 0) && (y - 3 <= 5)){
 								value = board[i + 3][y - 3];
-								if(value == firstvalue){
-									amount += 40;
-									if((i + 4 >= 0) && (i + 4 <= 6) && (y - 4 >= 0) && (y - 4 <= 5)){
-										value = board[i + 4][y - 4];
-										if(value == firstvalue) amount += 80;
-									}
-								}
+								if(value == firstvalue) amount += 40;
 							}
 						} 
 					}	
@@ -612,13 +598,7 @@ int Con::medium(){
 							amount += 20;
 							if((i - 3 >= 0) && (i - 3 <= 6) && (y + 3 >= 0) && (y + 3 <= 5)){
 								value = board[i - 3][y + 3];
-								if(value == firstvalue){
-									amount += 40;
-									if((i - 4 >= 0) && (i - 4 <= 6) && (y + 4 >= 0) && (y + 4 <= 5)){
-										value = board[i - 4][y + 4];
-										if(value == firstvalue) amount += 80;
-									}
-								}
+								if(value == firstvalue) amount += 40;
 							}
 						} 
 					}	
@@ -652,8 +632,1066 @@ int Con::medium(){
 			amount = score[i];
 			if(amount == max) yv = i;
 		}
+	}	
+	return yv;
+};
+int Con::medium(){
+	srand(time(0));
+	int yv, y, amount = 0, score[7], max = 1, maxscore = 0, length, opplength, sopplength;
+	char value, firstvalue;
+	bool block;
+	for(int i = 0; i < 7; i++){
+		y = 0;
+		while((board[i][y] == 'x') && (y <= 5)){
+			y++;
+		};
+		if(y != 0){
+			y--;
+			switch(y){
+				case 1:
+					amount += 2;
+					break;
+				case 2:
+					amount += 6;
+					break;
+				case 3:
+					amount += 8;
+					break;
+				case 4:
+					amount += 4;
+					break;
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6)){
+				firstvalue = board[i + 1][y];
+				length = 0;
+				switch(firstvalue){
+					case 'r':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i + it >= 0) && (i + it <= 6)){
+								value = board[i + it][y];
+								if(value == 'r'){
+									length++;
+								}else if(value == 'y'){
+									block = true;
+									break;
+								}else if(value == 'x'){
+									block = false;
+									break;
+								}
+							}else{
+								block = true;
+								break;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 1000;
+								}else if(length == 2){
+									if((i - 1 >= 0) && (i - 1 <= 6)){
+										value = board[i - 1][y];
+										if(value == 'r'){
+											amount += 1000;
+										}else if(value == 'x'){
+											amount += 40;
+										}
+									}
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i - 1 >= 0) && (i - 1 <= 6)){
+										value = board[i - 1][y];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6)){
+												value = board[i - 2][y];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6)){
+												value = board[i - 2][y];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+							case false:
+								if(length == 3){
+									amount += 2000;
+								}else if(length == 2){
+									amount += 1000;
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i - 1 >= 0) && (i - 1 <= 6)){
+										value = board[i - 1][y];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6)){
+												value = board[i - 2][y];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6)){
+												value = board[i - 2][y];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+						}
+						break;
+					case 'y':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i + it >= 0) && (i + it <= 6)){
+								value = board[i + it][y];
+								if(value == 'y'){
+									length++;
+								}else if(value == 'r'){
+									block = true;
+								}else if(value == 'x'){
+									block = false;
+								}
+							}else{
+								block = true;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 5000;
+								}else if(length == 2){
+									if((i - 1 >= 0) && (i - 1 <= 6)){
+										value = board[i - 1][y];
+										if(value == 'y'){
+											amount += 5000;
+										}else if(value == 'x'){
+											amount += 30;
+										}
+									}
+								}else{
+									amount += 10;
+								}
+								break;
+							case false:
+								if(length == 3){
+										amount += 5000;
+								}else if(length == 2){
+									amount += 200;
+								}else{
+									amount += 15;
+								}
+								break;
+						}
+						break;
+				}
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6)){
+				firstvalue = board[i - 1][y];
+				length = 0;
+				switch(firstvalue){
+					case 'r':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i - it >= 0) && (i - it <= 6)){
+								value = board[i - it][y];
+								if(value == 'r'){
+									length++;
+								}else if(value == 'y'){
+									block = true;
+									break;
+								}else if(value == 'x'){
+									block = false;
+									break;
+								}
+							}else{
+								block = true;
+								break;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 1000;
+								}else if(length == 2){
+									if((i + 1 >= 0) && (i + 1 <= 6)){
+										value = board[i + 1][y];
+										if(value == 'r'){
+											amount += 1000;
+										}else if(value == 'x'){
+											amount += 40;
+										}
+									}
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i + 1 >= 0) && (i + 1 <= 6)){
+										value = board[i + 1][y];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6)){
+												value = board[i + 2][y];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6)){
+												value = board[i + 2][y];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+							case false:
+								if(length == 3){
+									amount += 2000;
+								}else if(length == 2){
+									amount += 1000;
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i + 1 >= 0) && (i + 1 <= 6)){
+										value = board[i + 1][y];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6)){
+												value = board[i + 2][y];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6)){
+												value = board[i + 2][y];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+						}
+						break;
+					case 'y':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i - it >= 0) && (i - it <= 6)){
+								value = board[i - it][y];
+								if(value == 'y'){
+									length++;
+								}else if(value == 'r'){
+									block = true;
+								}else if(value == 'x'){
+									block = false;
+								}
+							}else{
+								block = true;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 5000;
+								}else if(length == 2){
+									if((i + 1 >= 0) && (i + 1 <= 6)){
+										value = board[i + 1][y];
+										if(value == 'y'){
+											amount += 5000;
+										}else if(value == 'x'){
+											amount += 30;
+										}
+									}
+								}else{
+									amount += 10;
+								}
+								break;
+							case false:
+								if(length == 3){
+										amount += 5000;
+								}else if(length == 2){
+									amount += 200;
+								}else{
+									amount += 15;
+								}
+								break;
+						}
+						break;
+				}
+			}
+			if((y + 1 >= 0) && (y + 1 <= 5)){
+				firstvalue = board[i][y + 1];
+				length = 0;
+				switch(firstvalue){
+					case 'r':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((y + it >= 0) && (y + it <= 6)){
+								value = board[i][y + it];
+								if(value == 'r'){
+									length++;
+								}else{
+									break;
+								}
+							}
+						}
+						if(length == 3){
+							amount += 1000;
+						}else if(length == 2){
+							amount += 40;
+						}else{
+							amount += 10;
+						}
+						break;
+					case 'y':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((y + it >= 0) && (y + it <= 6)){
+								value = board[i][y + it];
+								if(value == 'y'){
+									length++;
+								}else{
+									break;
+								}
+							}
+						}
+						if(length == 3){
+							amount += 5000;
+						}else if(length == 2){
+							amount += 30;
+						}else{
+							amount += 15;
+						}
+						break;
+				}
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+				firstvalue = board[i + 1][y + 1];
+				length = 0;
+				switch(firstvalue){
+					case 'r':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+								value = board[i + it][y + it];
+								if(value == 'r'){
+									length++;
+								}else if(value == 'y'){
+									block = true;
+									break;
+								}else if(value == 'x'){
+									block = false;
+									break;
+								}
+							}else{
+								block = true;
+								break;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 1000;
+								}else if(length == 2){
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i - 1][y - 1];
+										if(value == 'r'){
+											amount += 1000;
+										}else if(value == 'x'){
+											amount += 40;
+										}
+									}
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i - 1][y - 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i - 2][y - 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i - 2][y - 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+							case false:
+								if(length == 3){
+									amount += 2000;
+								}else if(length == 2){
+									amount += 1000;
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i - 1][y - 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i - 2][y - 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i - 2][y - 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+						}
+						break;
+					case 'y':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i + it >= 0) && (i + it <= 6) && (y + it >= 0) && (y + it <= 5)){
+								value = board[i + it][y + it];
+								if(value == 'y'){
+									length++;
+								}else if(value == 'r'){
+									block = true;
+								}else if(value == 'x'){
+									block = false;
+								}
+							}else{
+								block = true;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 5000;
+								}else if(length == 2){
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i - 1][y - 1];
+										if(value == 'y'){
+											amount += 5000;
+										}else if(value == 'x'){
+											amount += 30;
+										}
+									}
+								}else{
+									amount += 10;
+								}
+								break;
+							case false:
+								if(length == 3){
+										amount += 5000;
+								}else if(length == 2){
+									amount += 200;
+								}else{
+									amount += 15;
+								}
+								break;
+						}
+						break;
+				}
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+				firstvalue = board[i - 1][y - 1];
+				length = 0;
+				switch(firstvalue){
+					case 'r':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+								value = board[i - it][y - it];
+								if(value == 'r'){
+									length++;
+								}else if(value == 'y'){
+									block = true;
+									break;
+								}else if(value == 'x'){
+									block = false;
+									break;
+								}
+							}else{
+								block = true;
+								break;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 1000;
+								}else if(length == 2){
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i + 1][y + 1];
+										if(value == 'r'){
+											amount += 1000;
+										}else if(value == 'x'){
+											amount += 40;
+										}
+									}
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i + 1][y + 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i + 2][y + 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i + 2][y + 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+							case false:
+								if(length == 3){
+									amount += 2000;
+								}else if(length == 2){
+									amount += 1000;
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i + 1][y + 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i + 2][y + 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i + 2][y + 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+						}
+						break;
+					case 'y':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i - it >= 0) && (i - it <= 6) && (y - it >= 0) && (y - it <= 5)){
+								value = board[i - it][y - it];
+								if(value == 'y'){
+									length++;
+								}else if(value == 'r'){
+									block = true;
+								}else if(value == 'x'){
+									block = false;
+								}
+							}else{
+								block = true;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 5000;
+								}else if(length == 2){
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i + 1][y + 1];
+										if(value == 'y'){
+											amount += 5000;
+										}else if(value == 'x'){
+											amount += 30;
+										}
+									}
+								}else{
+									amount += 10;
+								}
+								break;
+							case false:
+								if(length == 3){
+										amount += 5000;
+								}else if(length == 2){
+									amount += 200;
+								}else{
+									amount += 15;
+								}
+								break;
+						}
+						break;
+				}
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+				firstvalue = board[i + 1][y - 1];
+				length = 0;
+				switch(firstvalue){
+					case 'r':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+								value = board[i + it][y - it];
+								if(value == 'r'){
+									length++;
+								}else if(value == 'y'){
+									block = true;
+									break;
+								}else if(value == 'x'){
+									block = false;
+									break;
+								}
+							}else{
+								block = true;
+								break;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 1000;
+								}else if(length == 2){
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i - 1][y + 1];
+										if(value == 'r'){
+											amount += 1000;
+										}else if(value == 'x'){
+											amount += 40;
+										}
+									}
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i - 1][y + 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i - 2][y + 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i - 2][y + 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+							case false:
+								if(length == 3){
+									amount += 2000;
+								}else if(length == 2){
+									amount += 1000;
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i - 1][y + 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i - 2][y + 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i - 2 >= 0) && (i - 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+												value = board[i - 2][y + 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+						}
+						break;
+					case 'y':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i + it >= 0) && (i + it <= 6) && (y - it >= 0) && (y - it <= 5)){
+								value = board[i + it][y - it];
+								if(value == 'y'){
+									length++;
+								}else if(value == 'r'){
+									block = true;
+								}else if(value == 'x'){
+									block = false;
+								}
+							}else{
+								block = true;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 5000;
+								}else if(length == 2){
+									if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+										value = board[i - 1][y + 1];
+										if(value == 'y'){
+											amount += 5000;
+										}else if(value == 'x'){
+											amount += 30;
+										}
+									}
+								}else{
+									amount += 10;
+								}
+								break;
+							case false:
+								if(length == 3){
+										amount += 5000;
+								}else if(length == 2){
+									amount += 200;
+								}else{
+									amount += 15;
+								}
+								break;
+						}
+						break;
+				}
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+				firstvalue = board[i - 1][y + 1];
+				length = 0;
+				switch(firstvalue){
+					case 'r':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+								value = board[i - it][y + it];
+								if(value == 'r'){
+									length++;
+								}else if(value == 'y'){
+									block = true;
+									break;
+								}else if(value == 'x'){
+									block = false;
+									break;
+								}
+							}else{
+								block = true;
+								break;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 1000;
+								}else if(length == 2){
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i + 1][y - 1];
+										if(value == 'r'){
+											amount += 1000;
+										}else if(value == 'x'){
+											amount += 40;
+										}
+									}
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i + 1][y - 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i + 2][y - 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i + 2][y - 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+							case false:
+								if(length == 3){
+									amount += 2000;
+								}else if(length == 2){
+									amount += 1000;
+								}else{
+									opplength = 1;
+									sopplength = 1;
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i + 1][y - 1];
+										if(value == 'x'){
+											opplength++;
+											sopplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i + 2][y - 2];
+												if(value == 'x'){
+													opplength++;
+													sopplength++;
+												}else if(value == 'r'){
+													opplength++;
+												}
+											}
+										}else if(value == 'r'){
+											opplength++;
+											if((i + 2 >= 0) && (i + 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+												value = board[i + 2][y - 2];
+												if(value == 'r'){
+													opplength++;
+												}
+											}
+										}
+									}
+									if(opplength >= 3){
+										amount += (20 * (opplength - sopplength));
+									}else{
+										amount += 10;
+									}
+								}
+								break;
+						}
+						break;
+					case 'y':
+						value = firstvalue;
+						length++;
+						for(int it = 2; it <= 4; it++){
+							if((i - it >= 0) && (i - it <= 6) && (y + it >= 0) && (y + it <= 5)){
+								value = board[i - it][y + it];
+								if(value == 'y'){
+									length++;
+								}else if(value == 'r'){
+									block = true;
+								}else if(value == 'x'){
+									block = false;
+								}
+							}else{
+								block = true;
+							}
+						}
+						switch(block){
+							case true:
+								if(length == 3){
+									amount += 5000;
+								}else if(length == 2){
+									if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+										value = board[i + 1][y - 1];
+										if(value == 'y'){
+											amount += 5000;
+										}else if(value == 'x'){
+											amount += 30;
+										}
+									}
+								}else{
+									amount += 10;
+								}
+								break;
+							case false:
+								if(length == 3){
+										amount += 5000;
+								}else if(length == 2){
+									amount += 200;
+								}else{
+									amount += 15;
+								}
+								break;
+						}
+						break;
+				}
+			}
+			amount++;
+			score[i] = amount;
+			if(amount > max) max = amount;
+			amount = 0;
+		}else{
+			score[i] = 0;
+		}
 	}
-	
+	for(int i = 0; i < 7; i++){
+		amount = score[i];
+		if(amount == max) maxscore++;
+	}
+	if(maxscore > 1){
+		int drawscore[maxscore], drawscoreamount = 0;
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max){
+				drawscore[drawscoreamount] = i;
+				drawscoreamount++;
+			}
+		}
+		int losamount = (rand() % drawscoreamount);
+		yv = drawscore[losamount];
+	}else{
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max) yv = i;
+		}
+	}
 	for(int i = 0; i < 7; i++){
 		printf("\nAI: score[%i] == %i",i,score[i]);
 	}
@@ -662,7 +1700,6 @@ int Con::medium(){
 	do{
 		enter = getch();
 	}while(!(enter == 32));
-	
 	return yv;
 };
 int Con::hard(){

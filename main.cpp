@@ -15,8 +15,11 @@ int main() {
 /*
 Warning:
 - difficulty levels hard and impossible isn't working
+- Medium difficulty may not work properly
 */
 /*
 Change log:
-- turn on difficulty level medium 
+- change name of difficulty level from easy to very easy
+- change name of difficulty level from medium to easy
+- add 5th difficulty level (medium)
 */

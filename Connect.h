@@ -14,6 +14,7 @@ class Con{
 		void wincheck(char col, int x, int y);
 		void win(char col); 
 		void drawfun(); 
+		int veryeasy();
 		int easy();
 		int medium();
 		int hard();
