@@ -241,7 +241,6 @@ int Con::playerchoice(){
 	return (answercol - 49);
 };	
 int Con::AIchoice(int dif){
-	if(dif > 4) dif = 4; //to delete
 	int cy;
 	switch(dif){
 		case 1:
@@ -1585,6 +1584,573 @@ int Con::hard(){
 			if(amount == max) yv = i;
 		}
 	}
+	return yv;
+};
+int Con::impossible(){
+	int yv, y, ty, x, amount = 0, score[7], max = 1, maxscore = 0; 
+	int lengthleft, lengthright, sumlength;
+	char value;
+	bool blockright, blockleft;
+	for(int i = 0; i < 7; i++){
+		y = 0;
+		while((board[i][y] == 'x') && (y <= 5)){
+			y++;
+		};
+		if(y != 0){
+			y--;
+			// height
+			switch(y){
+				case 0:
+					amount += 1;
+					break;
+				case 1:
+					amount += 3;
+					break;
+				case 2:
+					amount += 8;
+					break;
+				case 3:
+					amount += 5;
+					break;
+				case 4:
+					amount += 3;
+					break;
+			}
+			//start of x check
+			// defence
+			lengthleft = 0;
+			lengthright = 0;
+			blockright = true;
+			blockleft = true;
+			x = i + (lengthright + 1);
+			if((x >= 0) && (x <= 6)){
+				blockright = false;
+				value = board[x][y];
+				while(value == 'r'){
+					lengthright++;
+					x = i + (lengthright + 1);
+					if((x < 0) || (x > 6)) break;
+					value = board[x][y];
+				}
+				if((value == 'y') || (x < 0) || (x > 6)) blockright = true;
+			}
+			x = i - (lengthleft + 1);
+			if((x >= 0) && (x <= 6)){
+				blockleft = false;
+				value = board[x][y];
+				while(value == 'r'){
+					lengthleft++;
+					x = i - (lengthleft + 1);
+					if((x < 0) || (x > 6)) break;
+					value = board[x][y];
+				}
+				if((value == 'y') || (x < 0) || (x > 6)) blockleft = true;
+			}
+			sumlength = lengthleft + lengthright;
+			if(sumlength >= 3){
+				amount += 3000;
+			}else if(sumlength == 2){
+				if((blockright == false) && (blockleft == false)){
+					amount += 2000;
+				}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
+					amount += 100;
+				}
+			}else if(sumlength == 1){
+				if((blockright == false) && (blockleft == false)) amount += 10;
+			}
+			// attack
+			lengthleft = 0;
+			lengthright = 0;
+			blockright = true;
+			blockleft = true;
+			x = i + (lengthright + 1);
+			if((x >= 0) && (x <= 6)){
+				blockright = false;
+				value = board[x][y];
+				while(value == 'y'){
+					lengthright++;
+					x = i + (lengthright + 1);
+					if((x < 0) || (x > 6)) break;
+					value = board[x][y];
+				}
+				if((value == 'r') || (x < 0) || (x > 6)) blockright = true;
+			}
+			x = i - (lengthleft + 1);
+			if((x >= 0) && (x <= 6)){
+				blockleft = false;
+				value = board[x][y];
+				while(value == 'y'){
+					lengthleft++;
+					x = i - (lengthleft + 1);
+					if((x < 0) || (x > 6)) break;
+					value = board[x][y];
+				}
+				if((value == 'r') || (x < 0) || (x > 6)) blockleft = true;
+			}
+			sumlength = lengthleft + lengthright;
+			if(sumlength >= 3){
+				amount += 5000;
+			}else if(sumlength == 2){
+				if((blockright == false) && (blockleft == false)){
+					amount += 50;
+				}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
+					amount += 10;
+				}
+			}
+			//end of x check
+			//start of y check
+			// defence
+			lengthleft = 0;
+			lengthright = 0;
+			ty = y + (lengthright + 1);
+			if((ty >= 0) && (ty <= 5)){
+				value = board[i][ty];
+				while(value == 'r'){
+					lengthright++;
+					ty = y + (lengthright + 1);
+					if((ty < 0) || (ty > 5)) break;
+					value = board[i][ty];
+				}
+			}
+			ty = y - (lengthleft + 1);
+			while((ty >= 0) && (ty <= 5)){
+				lengthleft++;
+				ty = y - (lengthleft + 1);
+			}
+			if(lengthright == 3){
+				amount += 3000;
+			}else if(lengthright == 2){
+				if(lengthleft > 0){
+					amount += 100;
+				}
+			}else if(lengthright == 1){
+				if(lengthleft > 1){
+					amount += 10;
+				}
+			}
+			// attack
+			lengthleft = 0;
+			lengthright = 0;
+			ty = y + (lengthright + 1);
+			if((ty >= 0) && (ty <= 5)){
+				value = board[i][ty];
+				while(value == 'y'){
+					lengthright++;
+					ty = y + (lengthright + 1);
+					if((ty < 0) || (ty > 5)) break;
+					value = board[i][ty];
+				}
+			}
+			ty = y - (lengthleft + 1);
+			while((ty >= 0) && (ty <= 5)){
+				lengthleft++;
+				ty = y - (lengthleft + 1);
+			}
+			if(lengthright == 3){
+				amount += 5000;
+			}else if(lengthright == 2){
+				if(lengthleft > 0){
+					amount += 100;
+				}
+			}else if(lengthright == 1){
+				if(lengthleft > 1){
+					amount += 50;
+				}
+			}
+			//end of y check
+			//start of xy check
+			// defence
+			lengthleft = 0;
+			lengthright = 0;
+			blockright = true;
+			blockleft = true;
+			x = i + (lengthright + 1);
+			ty = y + (lengthright + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockright = false;
+				value = board[x][ty];
+				while(value == 'r'){
+					lengthright++;
+					x = i + (lengthright + 1);
+					ty = y + (lengthright + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'y') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
+			}
+			x = i - (lengthleft + 1);
+			ty = y - (lengthleft + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockleft = false;
+				value = board[x][ty];
+				while(value == 'r'){
+					lengthleft++;
+					x = i - (lengthleft + 1);
+					ty = y - (lengthleft + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'y') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
+			}
+			sumlength = lengthleft + lengthright;
+			if(sumlength >= 3){
+				amount += 3000;
+			}else if(sumlength == 2){
+				if((blockright == false) && (blockleft == false)){
+					amount += 2000;
+				}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
+					amount += 100;
+				}
+			}else if(sumlength == 1){
+				if((blockright == false) && (blockleft == false)) amount += 10;
+			}
+			// attack
+			lengthleft = 0;
+			lengthright = 0;
+			blockright = true;
+			blockleft = true;
+			x = i + (lengthright + 1);
+			ty = y + (lengthright + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockright = false;
+				value = board[x][ty];
+				while(value == 'y'){
+					lengthright++;
+					x = i + (lengthright + 1);
+					ty = y + (lengthright + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'r') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
+			}
+			x = i - (lengthleft + 1);
+			ty = y - (lengthleft + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockleft = false;
+				value = board[x][ty];
+				while(value == 'y'){
+					lengthleft++;
+					x = i - (lengthleft + 1);
+					ty = y - (lengthleft + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'r') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
+			}
+			sumlength = lengthleft + lengthright;
+			if(sumlength >= 3){
+				amount += 5000;
+			}else if(sumlength == 2){
+				if((blockright == false) && (blockleft == false)){
+					amount += 50;
+				}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
+					amount += 10;
+				}
+			}
+			//end of xy check
+			//start of yx check
+			// defence
+			lengthleft = 0;
+			lengthright = 0;
+			blockright = true;
+			blockleft = true;
+			x = i + (lengthright + 1);
+			ty = y - (lengthright + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockright = false;
+				value = board[x][ty];
+				while(value == 'r'){
+					lengthright++;
+					x = i + (lengthright + 1);
+					ty = y - (lengthright + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'y') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
+			}
+			x = i - (lengthleft + 1);
+			ty = y + (lengthleft + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockleft = false;
+				value = board[x][ty];
+				while(value == 'r'){
+					lengthleft++;
+					x = i - (lengthleft + 1);
+					ty = y + (lengthleft + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'y') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
+			}
+			sumlength = lengthleft + lengthright;
+			if(sumlength >= 3){
+				amount += 3000;
+			}else if(sumlength == 2){
+				if((blockright == false) && (blockleft == false)){
+					amount += 2000;
+				}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
+					amount += 100;
+				}
+			}else if(sumlength == 1){
+				if((blockright == false) && (blockleft == false)) amount += 10;
+			}
+			// attack
+			lengthleft = 0;
+			lengthright = 0;
+			blockright = true;
+			blockleft = true;
+			x = i + (lengthright + 1);
+			ty = y - (lengthright + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockright = false;
+				value = board[x][ty];
+				while(value == 'r'){
+					lengthright++;
+					x = i + (lengthright + 1);
+					ty = y - (lengthright + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'y') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
+			}
+			x = i - (lengthleft + 1);
+			ty = y + (lengthleft + 1);
+			if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+				blockleft = false;
+				value = board[x][ty];
+				while(value == 'r'){
+					lengthleft++;
+					x = i - (lengthleft + 1);
+					ty = y + (lengthleft + 1);
+					if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+					value = board[x][ty];
+				}
+				if((value == 'y') || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
+			}
+			sumlength = lengthleft + lengthright;
+			if(sumlength >= 3){
+				amount += 5000;
+			}else if(sumlength == 2){
+				if((blockright == false) && (blockleft == false)){
+					amount += 50;
+				}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
+					amount += 10;
+				}
+			}
+			//end of yx check
+			amount += 3;
+			//start of checking the capabilities
+			if((y >= 1) && (y <= 5)){
+				y--;
+				//start of his x check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				if((x >= 0) && (x <= 6)){
+					value = board[x][y];
+					while(value == 'y'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						if((x < 0) || (x > 6)) break;
+						value = board[x][y];
+					}
+				}
+				x = i - (lengthleft + 1);
+				if((x >= 0) && (x <= 6)){
+					value = board[x][y];
+					while(value == 'y'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						if((x < 0) || (x > 6)) break;
+						value = board[x][y];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 2;
+				//end of x check
+				//start of his xy check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				ty = y + (lengthright + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'y'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						ty = y + (lengthright + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				x = i - (lengthleft + 1);
+				ty = y - (lengthleft + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'y'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						ty = y - (lengthleft + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 2;
+				//end of xy check
+				//start of his yx check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				ty = y - (lengthright + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'y'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						ty = y - (lengthright + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				x = i - (lengthleft + 1);
+				ty = y + (lengthleft + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'y'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						ty = y + (lengthleft + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 2;
+				//end of yx check
+				//start of opp x check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				if((x >= 0) && (x <= 6)){
+					value = board[x][y];
+					while(value == 'r'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						if((x < 0) || (x > 6)) break;
+						value = board[x][y];
+					}
+				}
+				x = i - (lengthleft + 1);
+				if((x >= 0) && (x <= 6)){
+					value = board[x][y];
+					while(value == 'r'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						if((x < 0) || (x > 6)) break;
+						value = board[x][y];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 1;
+				if((sumlength == 2) && (amount < 3000)) amount -= 50;
+				//end of x check
+				//start of opp xy check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				ty = y + (lengthright + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						ty = y + (lengthright + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				x = i - (lengthleft + 1);
+				ty = y - (lengthleft + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						ty = y - (lengthleft + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 1;
+				if((sumlength == 2) && (amount < 3000)) amount -= 50;
+				//end of xy check
+				//start of opp yx check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				ty = y - (lengthright + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						ty = y - (lengthright + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				x = i - (lengthleft + 1);
+				ty = y + (lengthleft + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						ty = y + (lengthleft + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 1;
+				if((sumlength == 2) && (amount < 3000)) amount -= 50;
+				//end of yx check
+			}
+			//end of checking the capabilities
+			//save col value
+			if(amount < 1) amount = 1;
+			score[i] = amount;
+			if(amount > max) max = amount;
+			amount = 0;
+		}else{
+			score[i] = 0;
+		}
+	}
+	//check where to place
+	for(int i = 0; i < 7; i++){
+		amount = score[i];
+		if(amount == max) maxscore++;
+	}
+	if(maxscore > 1){
+		int drawscore[maxscore], drawscoreamount = 0;
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max){
+				drawscore[drawscoreamount] = i;
+				drawscoreamount++;
+			}
+		}
+		srand(time(0));
+		int losamount = (rand() % drawscoreamount);
+		yv = drawscore[losamount];
+	}else{
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max) yv = i;
+		}
+	}
 	for(int i = 0; i < 7; i++){
 		printf("\nAI: score[%i] == %i",i,score[i]);
 	}
@@ -1594,7 +2160,4 @@ int Con::hard(){
 		enter = getch();
 	}while(!(enter == 32));
 	return yv;
-};
-int Con::impossible(){
-	return 0;
 };

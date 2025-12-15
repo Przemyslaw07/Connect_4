@@ -14,11 +14,8 @@ int main() {
 
 /*
 Warning:
-- difficulty level impossible isn't working
 */
 /*
 Change log:
-- fixed difficulty level hard 
-- add option to exit game
-- fixed option
+- turn on difficulty level impossible 
 */
