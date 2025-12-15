@@ -4,18 +4,23 @@
 #include <stdio.h>
 #include <cmath>
 #include <cctype>
+#include <string>
+#include <iostream>
 
 #include "Connect.h"
 
 int main() {
-	Con game1;
+	Con games1;
 	return 0;
 }
 
 /*
 Warning:
+- difficulty level imposible may not work
 */
 /*
 Change log:
-- turn on difficulty level impossible 
+- add option to select starting color
+- add simulations
+- next game
 */

@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <cmath>
 #include <cctype>
+#include <string>
+#include <iostream>
 
 #include "Connect.h"
 
@@ -13,169 +15,110 @@ Con::Con(){
 			board[ix][iy] = 'x';
 		}
 	}
-	setting();
+	gtset();
 };
-void Con::setting(){
-	printf("Do you want to play in single player or multiplayer mode?\n[1] Single player\n[2] Multiplayer\n[Esc] Exit");
+void Con::gtset(){
+	printf("Do you want to play in single player or multiplayer mode?\n[1] Single player\n[2] Multiplayer\n[3] Simulation\n[Esc] Exit");
 	int answermode;
 	do{
 		answermode = getch();
-	}while((answermode != 49) && (answermode != 50) && (answermode != 27));
+	}while((answermode != 49) && (answermode != 50) && (answermode != 51) && (answermode != 27));
 	system("cls");
-	switch(answermode){
-		case 49:
-			difset();
-			break;
-		case 50:
-			difficulty = 0;
-			setconf();
-			break;
+	if(answermode != 27){
+		gt = answermode - 49;
+		difset();
 	}
 };
 void Con::difset(){
-	printf("Which level of difficulty do you choose?\n[1] Very Easy\n[2] Easy\n[3] Medium\n[4] Hard\n[5] Impossible\n[Esc] Return");
 	int answerdif;
-	do{
-		answerdif = getch();
-	}while((answerdif != 49) && (answerdif != 50) && (answerdif != 51) && (answerdif != 52) && (answerdif != 53) && (answerdif != 27));
-	system("cls");
-	switch(answerdif){
-		case 49:
-			difficulty = 1;
-			setconf();
-			break;
-		case 50:			
-			difficulty = 2;
-			setconf();
-			break;
-		case 51:
-			difficulty = 3;
-			setconf();
-			break;
-		case 52:
-			difficulty = 4;
-			setconf();
-			break;
-		case 53:
-			difficulty = 5;
-			setconf();
-			break;
-		case 27:
-			setting();
-			break;
-	};
-};
-void Con::setconf(){
-	int answerconf;
-	switch(difficulty){
+	dif1 = 0;
+	dif2 = 0;
+	switch(gt){
 		case 0:
-			printf("Mode: Multiplayer\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
+			printf("Which level of difficulty do you choose?\n[1] Very Easy\n[2] Easy\n[3] Medium\n[4] Hard\n[5] Impossible\n[Esc] Return");
 			do{
-				answerconf = getch();
-			}while((answerconf != 13) && (answerconf != 27));
-			system("cls");
-			switch(answerconf){
-				case 13:
-					redturn();
-					break;
-				case 27:
-					setting();
-					break;
-			}
-			break;
-		case 1:
-			printf("Mode: Single player\nDifficulty: Very Easy\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
-			do{
-				answerconf = getch();
-			}while((answerconf != 13) && (answerconf != 27));
-			system("cls");
-			switch(answerconf){
-				case 13:
-					redturn();
-					break;
-				case 27:
-					difset();
-					break;
-			}
+				answerdif = getch();
+			}while((answerdif != 49) && (answerdif != 50) && (answerdif != 51) && (answerdif != 52) && (answerdif != 53) && (answerdif != 27));
+			if(answerdif != 27) dif1 = answerdif - 48;
 			break;
 		case 2:
-			printf("Mode: Single player\nDifficulty: Easy\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
+			printf("Select the difficulty level of the yellow bot\n[1] Very Easy\n[2] Easy\n[3] Medium\n[4] Hard\n[5] Impossible\n[Esc] Return");
 			do{
-				answerconf = getch();
-			}while((answerconf != 13) && (answerconf != 27));
+				answerdif = getch();
+			}while((answerdif != 49) && (answerdif != 50) && (answerdif != 51) && (answerdif != 52) && (answerdif != 53) && (answerdif != 27));
+			if(answerdif != 27) dif1 = answerdif - 48;
+			if(answerdif == 27) break;
 			system("cls");
-			switch(answerconf){
-				case 13:
-					redturn();
-					break;
-				case 27:
-					difset();
-					break;
-			}
-			break;
-		case 3:
-			printf("Mode: Single player\nDifficulty: Medium\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
+			printf("Select the difficulty level of the red bot\n[1] Very Easy\n[2] Easy\n[3] Medium\n[4] Hard\n[5] Impossible\n[Esc] Return");
 			do{
-				answerconf = getch();
-			}while((answerconf != 13) && (answerconf != 27));
-			system("cls");
-			switch(answerconf){
-				case 13:
-					redturn();
-					break;
-				case 27:
-					difset();
-					break;
-			}
+				answerdif = getch();
+			}while((answerdif != 49) && (answerdif != 50) && (answerdif != 51) && (answerdif != 52) && (answerdif != 53) && (answerdif != 27));
+			if(answerdif != 27) dif2 = answerdif - 48;
 			break;
-		case 4:
-			printf("Mode: Single player\nDifficulty: Hard\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
-			do{
-				answerconf = getch();
-			}while((answerconf != 13) && (answerconf != 27));
-			system("cls");
-			switch(answerconf){
-				case 13:
-					redturn();
-					break;
-				case 27:
-					difset();
-					break;
-			}
-			break;
-		case 5:
-			printf("Mode: Single player\nDifficulty: Impossible\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
-			do{
-				answerconf = getch();
-			}while((answerconf != 13) && (answerconf != 27));
-			system("cls");
-			switch(answerconf){
-				case 13:
-					redturn();
-					break;
-				case 27:
-					difset();
-					break;
-			}
-			break;
+	}
+	system("cls");
+	if(((gt == 0) && (dif1 != 0)) || (gt == 1) || ((gt == 2) && (dif1 != 0) && (dif2 != 0))) setf();
+};
+void Con::setf(){
+	printf("What color should start?\n[1] red\n[2] yellow\n[Esc] Return");
+	int answerf;
+	do{
+		answerf = getch();
+	}while((answerf != 49) && (answerf != 50) && (answerf != 27));
+	system("cls");
+	if(answerf != 27) confset(answerf - 49);
+};
+void Con::confset(unsigned short coll){
+	std::string colors[2] = {"red", "yellow"};
+	std::string gtarray[3] = {"Single player", "Multiplayer", "Simulation"};
+	std::string difarray[5] = {"Very Easy", "Easy", "Medium", "Hard", "Impossible"};
+	std::cout<<"Mode: "<<gtarray[gt]<<std::endl;
+	if(gt == 0) std::cout<<"Difficulty: "<<difarray[dif1 - 1]<<std::endl;
+	if(gt == 2) std::cout<<"Difficulty level of the yellow bot: "<<difarray[dif1-1]<<std::endl<<"Difficulty level of the red bot: "<<difarray[dif2-1]<<std::endl;
+	std::cout<<"Starting color: "<<colors[coll]<<std::endl;
+	printf("Do you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
+	int answerconf;
+	do{
+		answerconf = getch();
+	}while((answerconf != 13) && (answerconf != 27));
+	system("cls");
+	if(answerconf == 13){
+		if(coll == 0){
+			redturn();
+		}else{
+			yellowturn();
+		}
+	}else{
+		gtset();
 	}
 };
 void Con::redturn(){
 	showboard();
-	int tempy = playerchoice();
-	if(tempy != 100) set(tempy, 'r');
+	int tempy;
+	switch(gt){
+		case 0:
+		case 1:
+			tempy = playerchoice();
+			break;
+		case 2:
+			tempy = AIchoice(dif2);
+			break;
+	}
+	if(tempy < 8) set(tempy, 'r');
 };
 void Con::yellowturn(){
 	showboard();
 	int tempy;
-	switch(difficulty){
-		case 0:
+	switch(gt){
+		case 1:
 			tempy = playerchoice();
 			break;
-		default:
-			tempy = AIchoice(difficulty);
+		case 0:
+		case 2:
+			tempy = AIchoice(dif1);
+			break;
 	}
-	if(tempy != 100) set(tempy, 'y');
+	if(tempy < 8) set(tempy, 'y');
 };
 void Con::showboard(){
 	system("color");
@@ -231,7 +174,7 @@ int Con::playerchoice(){
 		do{
 			answercol = getch();
 		}while((answercol != 49) && (answercol != 50) && (answercol != 51) && (answercol != 52) && (answercol != 53) && (answercol != 54) && (answercol != 55) && (answercol != 27));
-		if(answercol == 27) return 100;
+		if(answercol == 27) return 8;
 		value = board[answercol - 49][0];
 		if(value != 'x' && napis == false){
 			printf("\nSelected column is full, please select another");
@@ -375,21 +318,32 @@ void Con::win(char col){
 			printf("Yellow win");
 			break;
 	}
-	printf("\nPress space to continue");
+	printf("\nDo you want to play next game?\n[Enter] Yes\n[Esc] No, exit");
 	int enter;
 	do{
 		enter = getch();
-	}while(!(enter == 32));
+	}while((enter != 13) && (enter != 27));
+	if(enter == 13) nextgamefun();
 };
 void Con::drawfun(){
 	system("cls");
 	showboard();
 	printf("Draw");
-	printf("\nPress space to continue");
+	printf("\nDo you want to play next game?\n[Enter] Yes\n[Esc] No, exit");
 	int enter;
 	do{
 		enter = getch();
-	}while(!(enter == 32));
+	}while((enter != 13) && (enter != 27));
+	if(enter == 13) nextgamefun();
+};
+void Con::nextgamefun(){
+	for(int ix = 0; ix < 7; ix++){
+		for(int iy = 0; iy < 6; iy++){
+			board[ix][iy] = 'x';
+		}
+	}
+	system("cls");
+	gtset();
 };
 int Con::veryeasy(){
 	srand(time(0));
@@ -2151,13 +2105,5 @@ int Con::impossible(){
 			if(amount == max) yv = i;
 		}
 	}
-	for(int i = 0; i < 7; i++){
-		printf("\nAI: score[%i] == %i",i,score[i]);
-	}
-	printf("\nPress space to continue");
-	int enter;
-	do{
-		enter = getch();
-	}while(!(enter == 32));
 	return yv;
 };
