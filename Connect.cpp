@@ -160,45 +160,45 @@ void Con::yellowturn(){
 void Con::showboard(){
 	system("color");
 	for(int i = 0; i < 44; i++){
-    	printf("\x1B[44m \x1B[0m"); //niebieski
+    	printf("\x1B[44m \x1B[0m"); //blue
 	}
 	printf("\n");
 	printf("\x1B[44m \x1B[0m");
 	for(int i = 0; i < 7; i++){
 		printf("\x1B[44m \x1B[0m");
-		printf("\x1B[47;30mCol%i\x1B[0m",i);
+		printf("\x1B[47;30mCol%i\x1B[0m",i+1);
 		printf("\x1B[44m \x1B[0m");
 	}
 	printf("\x1B[44m \x1B[0m\n");
 	for(int ty = 0; ty < 6; ty++){
 		for(int i2 = 0; i2 < 44; i2++){
-	   		printf("\x1B[44m \x1B[0m"); //niebieski
+	   		printf("\x1B[44m \x1B[0m"); //blue
 		}
 		printf("\n");
 		for(int i1 = 0; i1 < 2; i1++){
-			printf("\x1B[44m \x1B[0m"); //niebieski
+			printf("\x1B[44m \x1B[0m"); //blue
 			for(int tx = 0; tx < 7; tx++){
-				printf("\x1B[44m \x1B[0m"); //niebieski
+				printf("\x1B[44m \x1B[0m"); //blue
 				if(board[tx][ty] == 'r'){
 					for(int i2 = 0; i2 < 4; i2++){
-						printf("\x1B[41m \x1B[0m"); //czerwony
+						printf("\x1B[41m \x1B[0m"); //red
 					}
 				}else if(board[tx][ty] == 'y'){
 					for(int i2 = 0; i2 < 4; i2++){
-						printf("\x1B[43m \x1B[0m"); //żółty
+						printf("\x1B[43m \x1B[0m"); //yellow
 					}
 				}else{
 					for(int i2 = 0; i2 < 4; i2++){
 						putch(' ');
 					}
 				}
-				printf("\x1B[44m \x1B[0m"); //niebieski
+				printf("\x1B[44m \x1B[0m"); //blue
 			}
-			printf("\x1B[44m \x1B[0m\n"); //niebieski
+			printf("\x1B[44m \x1B[0m\n"); //blue
 		}
 	}
 	for(int i2 = 0; i2 < 44; i2++){
-   		printf("\x1B[44m \x1B[0m"); //niebieski
+   		printf("\x1B[44m \x1B[0m"); //blue
 	}
 	printf("\n\n");
 };
@@ -221,24 +221,19 @@ int Con::playerchoice(){
 };	
 int Con::AIchoice(int dif){
 	dif = 1; //to delete
-	srand(time(0));
 	int cy;
-	char value;
 	switch(dif){
 		case 1:
-			do{
-				cy = (rand() % 7);
-				value = board[cy][0];
-			}while(value != 'x');
+			cy = easy();
 			break;
 		case 2:
-			//to do
+			cy = medium();
 			break;
 		case 3:
-			//to do
+			cy = hard();
 			break;
 		case 4:
-			//to do
+			cy = impossible();
 			break;
 	};
 	return cy;
@@ -259,14 +254,14 @@ void Con::wincheck(char col, int x, int y){
 	amount = 1;
 	tc = 1;
 	value = board[x+tc][y];
-	while((x+tc <= 6) && (value == col)){
+	while((x+tc <= 6) && (x+tc >= 0) && (value == col)){
 		amount++;
 		tc++;
 		value = board[x+tc][y];
 	}
 	tc = 1;
 	value = board[x-tc][y];
-	while((x-tc >= 0) && (value == col)){
+	while((x-tc <= 6) && (x-tc >= 0) && (value == col)){
 		amount++;
 		tc++;
 		value = board[x-tc][y];
@@ -276,7 +271,7 @@ void Con::wincheck(char col, int x, int y){
 	amount = 1;
 	tc = 1;
 	value = board[x][y+tc];
-	while((y+tc <= 5) && (value == col)){
+	while((y+tc <= 5) && (y+tc >= 0) && (value == col)){
 		amount++;
 		tc++;
 		value = board[x][y+tc];
@@ -286,14 +281,14 @@ void Con::wincheck(char col, int x, int y){
 	amount = 1;
 	tc = 1;
 	value = board[x+tc][y-tc];
-	while((x+tc <= 6) && (y-tc >= 0) && (value == col)){
+	while((x+tc <= 6) && (x+tc >= 0) && (y-tc <= 5) && (y-tc >= 0) && (value == col)){
 		amount++;
 		tc++;
 		value = board[x+tc][y-tc];
 	}
 	tc = 1;
 	value = board[x-tc][y+tc];
-	while((x-tc >= 0) && (y+tc <= 5) && (value == col)){
+	while((x-tc <= 6) && (x-tc >= 0) && (y+tc <= 5) && (y+tc >= 0) && (value == col)){
 		amount++;
 		tc++;
 		value = board[x-tc][y+tc];
@@ -303,19 +298,21 @@ void Con::wincheck(char col, int x, int y){
 	amount = 1;
 	tc = 1;
 	value = board[x+tc][y+tc];
-	while((x+tc <= 6) && (y+tc <= 5) && (value == col)){
+	while((x+tc <= 6) && (x+tc >= 0) && (y+tc <= 5) && (y+tc >= 0) && (value == col)){
 		amount++;
 		tc++;
 		value = board[x+tc][y+tc];
 	}
 	tc = 1;
 	value = board[x-tc][y-tc];
-	while((x-tc >= 0) && (y+tc >= 0) && (value == col)){
+	while((x-tc <= 6) && (x-tc >= 0) && (y-tc <= 5) && (y-tc >= 0) && (value == col)){
 		amount++;
 		tc++;
 		value = board[x-tc][y-tc];
 	}
 	if(amount >= 4) winbool = true;
+	amount = 1;
+	tc = 1;
 	//win check
 	if(winbool == true){
 		win(col);
@@ -355,9 +352,106 @@ void Con::win(char col){
 			printf("Yellow win");
 			break;
 	}
+	printf("\nPress space to continue");
+	int enter;
+	do{
+		enter = getch();
+	}while(!(enter == 32));
 };
 void Con::drawfun(){
 	system("cls");
 	showboard();
 	printf("Draw");
+	printf("\nPress space to continue");
+	int enter;
+	do{
+		enter = getch();
+	}while(!(enter == 32));
+};
+int Con::easy(){
+	srand(time(0));
+	int yv, y, amount = 0, score[7], max = 1, maxscore = 0;
+	char value;
+	for(int i = 0; i < 7; i++){
+		y = 0;
+		while((board[i][y] == 'x') && (y <= 5)){
+			y++;
+		};
+		if(y != 0){
+			y--;
+			if((i + 1 >= 0) && (i + 1 <= 6)){
+				value = board[i + 1][y];
+				if((value == 'r') || (value == 'y')) amount++;
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6)){
+				value = board[i - 1][y];
+				if((value == 'r') || (value == 'y')) amount++;
+			}
+			if((y + 1 >= 0) && (y + 1 <= 5)){
+				value = board[i][y + 1];
+				if((value == 'r') || (value == 'y')) amount++;
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+				value = board[i + 1][y + 1];
+				if((value == 'r') || (value == 'y')) amount++;
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+				value = board[i - 1][y - 1];
+				if((value == 'r') || (value == 'y')) amount++;
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+				value = board[i + 1][y - 1];
+				if((value == 'r') || (value == 'y')) amount++;
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+				value = board[i - 1][y + 1];
+				if((value == 'r') || (value == 'y')) amount++;
+			}
+			amount++;
+			score[i] = amount;
+			if(amount > max) max = amount;
+		}else{
+			score[i] = 0;
+		}
+		amount = 0;
+	}
+	for(int i = 0; i < 7; i++){
+		amount = score[i];
+		if(amount == max) maxscore++;
+	}
+	if(maxscore > 1){
+		int drawscore[maxscore], drawscoreamount = 0;
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max){
+				drawscore[drawscoreamount] = i;
+				drawscoreamount++;
+			}
+		}
+		int losamount = (rand() % drawscoreamount);
+		yv = drawscore[losamount];
+	}else{
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max) yv = i;
+		}
+	}
+	for(int i = 0; i < 7; i++){
+		printf("\nAI: score[%i] == %i",i,score[i]);
+	}
+	printf("\nPress space to continue",yv,max);
+	int enter;
+	do{
+		enter = getch();
+	}while(!(enter == 32));
+	return yv;
+};
+int Con::medium(){
+	return 0;
+};
+int Con::hard(){
+	return 0;
+};
+int Con::impossible(){
+	return 0;
 };

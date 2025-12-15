@@ -18,5 +18,6 @@ Warning:
 */
 /*
 Change log:
-- add colors into board
+- change behavior of difficulty level easy
+- fixed check for win
 */
