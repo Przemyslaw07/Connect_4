@@ -158,13 +158,48 @@ void Con::yellowturn(){
 	set(tempy, 'y');
 };
 void Con::showboard(){
+	system("color");
+	for(int i = 0; i < 44; i++){
+    	printf("\x1B[44m \x1B[0m"); //niebieski
+	}
+	printf("\n");
+	printf("\x1B[44m \x1B[0m");
+	for(int i = 0; i < 7; i++){
+		printf("\x1B[44m \x1B[0m");
+		printf("\x1B[47;30mCol%i\x1B[0m",i);
+		printf("\x1B[44m \x1B[0m");
+	}
+	printf("\x1B[44m \x1B[0m\n");
 	for(int ty = 0; ty < 6; ty++){
-		for(int tx = 0; tx < 7; tx++){
-			putch(board[tx][ty]);
-		}	
+		for(int i2 = 0; i2 < 44; i2++){
+	   		printf("\x1B[44m \x1B[0m"); //niebieski
+		}
 		printf("\n");
-	};
-	printf("-------\n1234567");
+		for(int i1 = 0; i1 < 2; i1++){
+			printf("\x1B[44m \x1B[0m"); //niebieski
+			for(int tx = 0; tx < 7; tx++){
+				printf("\x1B[44m \x1B[0m"); //niebieski
+				if(board[tx][ty] == 'r'){
+					for(int i2 = 0; i2 < 4; i2++){
+						printf("\x1B[41m \x1B[0m"); //czerwony
+					}
+				}else if(board[tx][ty] == 'y'){
+					for(int i2 = 0; i2 < 4; i2++){
+						printf("\x1B[43m \x1B[0m"); //żółty
+					}
+				}else{
+					for(int i2 = 0; i2 < 4; i2++){
+						putch(' ');
+					}
+				}
+				printf("\x1B[44m \x1B[0m"); //niebieski
+			}
+			printf("\x1B[44m \x1B[0m\n"); //niebieski
+		}
+	}
+	for(int i2 = 0; i2 < 44; i2++){
+   		printf("\x1B[44m \x1B[0m"); //niebieski
+	}
 	printf("\n\n");
 };
 int Con::playerchoice(){

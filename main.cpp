@@ -15,9 +15,8 @@ int main() {
 /*
 Warning:
 - difficulty levels medium, hard and impossible isn't working
-- board with no colors
 */
 /*
-New:
-- working game of connect 4
+Change log:
+- add colors into board
 */
