@@ -220,7 +220,7 @@ int Con::playerchoice(){
 	return (answercol - 49);
 };	
 int Con::AIchoice(int dif){
-	dif = 1; //to delete
+	if(dif > 2) dif = 2; //to delete
 	int cy;
 	switch(dif){
 		case 1:
@@ -410,10 +410,10 @@ int Con::easy(){
 			amount++;
 			score[i] = amount;
 			if(amount > max) max = amount;
+			amount = 0;
 		}else{
 			score[i] = 0;
 		}
-		amount = 0;
 	}
 	for(int i = 0; i < 7; i++){
 		amount = score[i];
@@ -436,6 +436,224 @@ int Con::easy(){
 			if(amount == max) yv = i;
 		}
 	}
+	return yv;
+};
+int Con::medium(){
+	srand(time(0));
+	int yv, y, amount = 0, score[7], max = 1, maxscore = 0;
+	char value, firstvalue;
+	for(int i = 0; i < 7; i++){
+		y = 0;
+		while((board[i][y] == 'x') && (y <= 5)){
+			y++;
+		};
+		if(y != 0){
+			y--;
+			switch(y){
+				case 1:
+					amount += 2;
+					break;
+				case 2:
+					amount += 6;
+					break;
+				case 3:
+					amount += 8;
+					break;
+				case 4:
+					amount += 4;
+					break;
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6)){
+				value = board[i + 1][y];
+				if((value == 'r') || (value == 'y')){
+					amount += 10;
+					firstvalue = value;
+					if((i + 2 >= 0) && (i + 2 <= 6)){
+						value = board[i + 2][y];
+						if(value == firstvalue){
+							amount += 20;
+							if((i + 3 >= 0) && (i + 3 <= 6)){
+								value = board[i + 3][y];
+								if(value == firstvalue){
+									amount += 40;
+									if((i + 4 >= 0) && (i + 4 <= 6)){
+										value = board[i + 4][y];
+										if(value == firstvalue) amount += 80;
+									}
+								}
+							}
+						} 
+					}	
+				}
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6)){
+				value = board[i - 1][y];
+				if((value == 'r') || (value == 'y')){
+					amount += 10;
+					firstvalue = value;
+					if((i - 2 >= 0) && (i - 2 <= 6)){
+						value = board[i - 2][y];
+						if(value == firstvalue){
+							amount += 20;
+							if((i - 3 >= 0) && (i - 3 <= 6)){
+								value = board[i - 3][y];
+								if(value == firstvalue){
+									amount += 40;
+									if((i - 4 >= 0) && (i - 4 <= 6)){
+										value = board[i - 4][y];
+										if(value == firstvalue) amount += 80;
+									}
+								}
+							}
+						} 
+					}	
+				}
+			}
+			if((y + 1 >= 0) && (y + 1 <= 5)){
+				value = board[i][y + 1];
+				if((value == 'r') || (value == 'y')){
+					amount += 10;
+					firstvalue = value;
+					if((y + 2 >= 0) && (y + 2 <= 5)){
+						value = board[i][y + 2];
+						if(value == firstvalue){
+							amount += 20;
+							if((y + 3 >= 0) && (y + 3 <= 5)){
+								value = board[i][y + 3];
+								if(value == firstvalue){
+									amount += 40;
+									if((y + 4 >= 0) && (y + 4 <= 5)){
+										value = board[i][y + 4];
+										if(value == firstvalue) amount += 80;
+									}
+								}
+							}
+						} 
+					}	
+				}
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+				value = board[i + 1][y + 1];
+				if((value == 'r') || (value == 'y')){
+					amount += 10;
+					firstvalue = value;
+					if((i + 2 >= 0) && (i + 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+						value = board[i + 2][y + 2];
+						if(value == firstvalue){
+							amount += 20;
+							if((i + 3 >= 0) && (i + 3 <= 6) && (y + 3 >= 0) && (y + 3 <= 5)){
+								value = board[i + 3][y + 3];
+								if(value == firstvalue){
+									amount += 40;
+									if((i + 4 >= 0) && (i + 4 <= 6) && (y + 4 >= 0) && (y + 4 <= 5)){
+										value = board[i + 4][y + 4];
+										if(value == firstvalue) amount += 80;
+									}
+								}
+							}
+						} 
+					}	
+				}
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+				value = board[i - 1][y - 1];
+				if((value == 'r') || (value == 'y')){
+					amount += 10;
+					firstvalue = value;
+					if((i - 2 >= 0) && (i - 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+						value = board[i - 2][y - 2];
+						if(value == firstvalue){
+							amount += 20;
+							if((i - 3 >= 0) && (i - 3 <= 6) && (y - 3 >= 0) && (y - 3 <= 5)){
+								value = board[i - 3][y - 3];
+								if(value == firstvalue){
+									amount += 40;
+									if((i - 4 >= 0) && (i - 4 <= 6) && (y - 4 >= 0) && (y - 4 <= 5)){
+										value = board[i - 4][y - 4];
+										if(value == firstvalue) amount += 80;
+									}
+								}
+							}
+						} 
+					}	
+				}
+			}
+			if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
+				value = board[i + 1][y - 1];
+				if((value == 'r') || (value == 'y')){
+					amount += 10;
+					firstvalue = value;
+					if((i + 2 >= 0) && (i + 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
+						value = board[i + 2][y - 2];
+						if(value == firstvalue){
+							amount += 20;
+							if((i + 3 >= 0) && (i + 3 <= 6) && (y - 3 >= 0) && (y - 3 <= 5)){
+								value = board[i + 3][y - 3];
+								if(value == firstvalue){
+									amount += 40;
+									if((i + 4 >= 0) && (i + 4 <= 6) && (y - 4 >= 0) && (y - 4 <= 5)){
+										value = board[i + 4][y - 4];
+										if(value == firstvalue) amount += 80;
+									}
+								}
+							}
+						} 
+					}	
+				}
+			}
+			if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
+				value = board[i - 1][y + 1];
+				if((value == 'r') || (value == 'y')){
+					amount += 10;
+					firstvalue = value;
+					if((i - 2 >= 0) && (i - 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
+						value = board[i - 2][y + 2];
+						if(value == firstvalue){
+							amount += 20;
+							if((i - 3 >= 0) && (i - 3 <= 6) && (y + 3 >= 0) && (y + 3 <= 5)){
+								value = board[i - 3][y + 3];
+								if(value == firstvalue){
+									amount += 40;
+									if((i - 4 >= 0) && (i - 4 <= 6) && (y + 4 >= 0) && (y + 4 <= 5)){
+										value = board[i - 4][y + 4];
+										if(value == firstvalue) amount += 80;
+									}
+								}
+							}
+						} 
+					}	
+				}
+			}
+			amount++;
+			score[i] = amount;
+			if(amount > max) max = amount;
+			amount = 0;
+		}else{
+			score[i] = 0;
+		}
+	}
+	for(int i = 0; i < 7; i++){
+		amount = score[i];
+		if(amount == max) maxscore++;
+	}
+	if(maxscore > 1){
+		int drawscore[maxscore], drawscoreamount = 0;
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max){
+				drawscore[drawscoreamount] = i;
+				drawscoreamount++;
+			}
+		}
+		int losamount = (rand() % drawscoreamount);
+		yv = drawscore[losamount];
+	}else{
+		for(int i = 0; i < 7; i++){
+			amount = score[i];
+			if(amount == max) yv = i;
+		}
+	}
+	
 	for(int i = 0; i < 7; i++){
 		printf("\nAI: score[%i] == %i",i,score[i]);
 	}
@@ -444,10 +662,8 @@ int Con::easy(){
 	do{
 		enter = getch();
 	}while(!(enter == 32));
+	
 	return yv;
-};
-int Con::medium(){
-	return 0;
 };
 int Con::hard(){
 	return 0;

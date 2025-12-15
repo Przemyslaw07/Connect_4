@@ -14,10 +14,9 @@ int main() {
 
 /*
 Warning:
-- difficulty levels medium, hard and impossible isn't working
+- difficulty levels hard and impossible isn't working
 */
 /*
 Change log:
-- change behavior of difficulty level easy
-- fixed check for win
+- turn on difficulty level medium 
 */
