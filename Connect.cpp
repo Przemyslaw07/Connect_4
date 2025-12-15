@@ -1,0 +1,328 @@
+#include <ctime>
+#include <cstdlib>
+#include <conio.h>
+#include <stdio.h>
+#include <cmath>
+#include <cctype>
+
+#include "Connect.h"
+
+Con::Con(){
+	for(int ix = 0; ix < 7; ix++){
+		for(int iy = 0; iy < 6; iy++){
+			board[ix][iy] = 'x';
+		}
+	}
+	setting();
+};
+void Con::setting(){
+	printf("Do you want to play in single player or multiplayer mode?\n[1] Single player\n[2] Multiplayer");
+	int answermode;
+	do{
+		answermode = getch();
+	}while((answermode != 49) && (answermode != 50));
+	system("cls");
+	switch(answermode){
+		case 49:
+			difset();
+			break;
+		case 50:
+			difficulty = 0;
+			setconf();
+			break;
+	}
+};
+void Con::difset(){
+	printf("Which level of difficulty do you choose?\n[1] Easy\n[2] Medium\n[3] Hard\n[4] Impossible\n[Esc] Return");
+	int answerdif;
+	do{
+		answerdif = getch();
+	}while((answerdif != 49) && (answerdif != 50) && (answerdif != 51) && (answerdif != 52) && (answerdif != 27));
+	system("cls");
+	switch(answerdif){
+		case 49:
+			difficulty = 1;
+			setconf();
+			break;
+		case 50:			
+			difficulty = 2;
+			setconf();
+			break;
+		case 51:
+			difficulty = 3;
+			setconf();
+			break;
+		case 52:
+			difficulty = 4;
+			setconf();
+			break;
+		case 27:
+			setting();
+			break;
+	};
+};
+void Con::setconf(){
+	int answerconf;
+	switch(difficulty){
+		case 0:
+			printf("Mode: Multiplayer\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			do{
+				answerconf = getch();
+			}while((answerconf != 49) && (answerconf != 50));
+			system("cls");
+			switch(answerconf){
+				case 49:
+					redturn();
+					break;
+				case 50:
+					difset();
+					break;
+			}
+			break;
+		case 1:
+			printf("Mode: Single player\nDifficulty: Easy\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			do{
+				answerconf = getch();
+			}while((answerconf != 49) && (answerconf != 50));
+			system("cls");
+			switch(answerconf){
+				case 49:
+					redturn();
+					break;
+				case 50:
+					difset();
+					break;
+			}
+			break;
+		case 2:
+			printf("Mode: Single player\nDifficulty: Medium\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			do{
+				answerconf = getch();
+			}while((answerconf != 49) && (answerconf != 50));
+			system("cls");
+			switch(answerconf){
+				case 49:
+					redturn();
+					break;
+				case 50:
+					difset();
+					break;
+			}
+			break;
+		case 3:
+			printf("Mode: Single player\nDifficulty: Hard\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			do{
+				answerconf = getch();
+			}while((answerconf != 49) && (answerconf != 50));
+			system("cls");
+			switch(answerconf){
+				case 49:
+					redturn();
+					break;
+				case 50:
+					difset();
+					break;
+			}
+			break;
+		case 4:
+			printf("Mode: Single player\nDifficulty: Impossible\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			do{
+				answerconf = getch();
+			}while((answerconf != 49) && (answerconf != 50));
+			system("cls");
+			switch(answerconf){
+				case 49:
+					redturn();
+					break;
+				case 50:
+					difset();
+					break;
+			}
+			break;
+	}
+};
+void Con::redturn(){
+	showboard();
+	set(playerchoice(), 'r');
+};
+void Con::yellowturn(){
+	showboard();
+	int tempy;
+	switch(difficulty){
+		case 0:
+			tempy = playerchoice();
+			break;
+		default:
+			tempy = AIchoice(difficulty);
+	}
+	set(tempy, 'y');
+};
+void Con::showboard(){
+	for(int ty = 0; ty < 6; ty++){
+		for(int tx = 0; tx < 7; tx++){
+			putch(board[tx][ty]);
+		}	
+		printf("\n");
+	};
+	printf("-------\n1234567");
+	printf("\n\n");
+};
+int Con::playerchoice(){
+	printf("Select the column from 1 to 7 where you want to drop your checker");
+	int answercol;
+	bool napis = false;
+	char value;
+	do{
+		do{
+			answercol = getch();
+		}while((answercol != 49) && (answercol != 50) && (answercol != 51) && (answercol != 52) && (answercol != 53) && (answercol != 54) && (answercol != 55));
+		value = board[answercol - 49][0];
+		if(value != 'x' && napis == false){
+			printf("\nSelected column is full, please select another");
+			napis = true;
+		}
+	}while(value != 'x');
+	return (answercol - 49);
+};	
+int Con::AIchoice(int dif){
+	dif = 1; //to delete
+	srand(time(0));
+	int cy;
+	char value;
+	switch(dif){
+		case 1:
+			do{
+				cy = (rand() % 7);
+				value = board[cy][0];
+			}while(value != 'x');
+			break;
+		case 2:
+			//to do
+			break;
+		case 3:
+			//to do
+			break;
+		case 4:
+			//to do
+			break;
+	};
+	return cy;
+};
+void Con::set(int x ,char col){
+	int y = 0;
+	while((board[x][y] == 'x') && (y <= 5)){
+		y++;
+	};
+	board[x][y-1] = col;
+	wincheck(col, x, y-1);
+};
+void Con::wincheck(char col, int x, int y){
+	bool winbool = false;
+	int amount, tc;
+	char value;
+	// x
+	amount = 1;
+	tc = 1;
+	value = board[x+tc][y];
+	while((x+tc <= 6) && (value == col)){
+		amount++;
+		tc++;
+		value = board[x+tc][y];
+	}
+	tc = 1;
+	value = board[x-tc][y];
+	while((x-tc >= 0) && (value == col)){
+		amount++;
+		tc++;
+		value = board[x-tc][y];
+	}
+	if(amount >= 4) winbool = true;
+	// y
+	amount = 1;
+	tc = 1;
+	value = board[x][y+tc];
+	while((y+tc <= 5) && (value == col)){
+		amount++;
+		tc++;
+		value = board[x][y+tc];
+	}
+	if(amount >= 4) winbool = true;
+	// xy+-
+	amount = 1;
+	tc = 1;
+	value = board[x+tc][y-tc];
+	while((x+tc <= 6) && (y-tc >= 0) && (value == col)){
+		amount++;
+		tc++;
+		value = board[x+tc][y-tc];
+	}
+	tc = 1;
+	value = board[x-tc][y+tc];
+	while((x-tc >= 0) && (y+tc <= 5) && (value == col)){
+		amount++;
+		tc++;
+		value = board[x-tc][y+tc];
+	}
+	if(amount >= 4) winbool = true;
+	// xy++
+	amount = 1;
+	tc = 1;
+	value = board[x+tc][y+tc];
+	while((x+tc <= 6) && (y+tc <= 5) && (value == col)){
+		amount++;
+		tc++;
+		value = board[x+tc][y+tc];
+	}
+	tc = 1;
+	value = board[x-tc][y-tc];
+	while((x-tc >= 0) && (y+tc >= 0) && (value == col)){
+		amount++;
+		tc++;
+		value = board[x-tc][y-tc];
+	}
+	if(amount >= 4) winbool = true;
+	//win check
+	if(winbool == true){
+		win(col);
+	}else{
+		char valuecheck;
+		bool draw = true;
+		for(int i = 0; i < 7; i++){
+			valuecheck = board[i][0];
+			if(valuecheck == 'x'){
+				draw = false;
+				break;
+			}
+		}
+		if(draw == false){
+			system("cls");
+			switch(col){
+				case 'r':
+					yellowturn();
+					break;
+				case 'y':
+					redturn();
+					break;
+			}
+		}else{
+			drawfun();
+		}
+	}
+};
+void Con::win(char col){
+	system("cls");
+	showboard();
+	switch(col){
+		case 'r':
+			printf("Red win");
+			break;
+		case 'y':
+			printf("Yellow win");
+			break;
+	}
+};
+void Con::drawfun(){
+	system("cls");
+	showboard();
+	printf("Draw");
+};
