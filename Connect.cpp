@@ -16,11 +16,11 @@ Con::Con(){
 	setting();
 };
 void Con::setting(){
-	printf("Do you want to play in single player or multiplayer mode?\n[1] Single player\n[2] Multiplayer");
+	printf("Do you want to play in single player or multiplayer mode?\n[1] Single player\n[2] Multiplayer\n[Esc] Exit");
 	int answermode;
 	do{
 		answermode = getch();
-	}while((answermode != 49) && (answermode != 50));
+	}while((answermode != 49) && (answermode != 50) && (answermode != 27));
 	system("cls");
 	switch(answermode){
 		case 49:
@@ -69,91 +69,91 @@ void Con::setconf(){
 	int answerconf;
 	switch(difficulty){
 		case 0:
-			printf("Mode: Multiplayer\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Multiplayer\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
 			do{
 				answerconf = getch();
-			}while((answerconf != 49) && (answerconf != 50));
+			}while((answerconf != 13) && (answerconf != 27));
 			system("cls");
 			switch(answerconf){
-				case 49:
+				case 13:
 					redturn();
 					break;
-				case 50:
-					difset();
+				case 27:
+					setting();
 					break;
 			}
 			break;
 		case 1:
-			printf("Mode: Single player\nDifficulty: Very Easy\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Very Easy\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
 			do{
 				answerconf = getch();
-			}while((answerconf != 49) && (answerconf != 50));
+			}while((answerconf != 13) && (answerconf != 27));
 			system("cls");
 			switch(answerconf){
-				case 49:
+				case 13:
 					redturn();
 					break;
-				case 50:
+				case 27:
 					difset();
 					break;
 			}
 			break;
 		case 2:
-			printf("Mode: Single player\nDifficulty: Easy\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Easy\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
 			do{
 				answerconf = getch();
-			}while((answerconf != 49) && (answerconf != 50));
+			}while((answerconf != 13) && (answerconf != 27));
 			system("cls");
 			switch(answerconf){
-				case 49:
+				case 13:
 					redturn();
 					break;
-				case 50:
+				case 27:
 					difset();
 					break;
 			}
 			break;
 		case 3:
-			printf("Mode: Single player\nDifficulty: Medium\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Medium\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
 			do{
 				answerconf = getch();
-			}while((answerconf != 49) && (answerconf != 50));
+			}while((answerconf != 13) && (answerconf != 27));
 			system("cls");
 			switch(answerconf){
-				case 49:
+				case 13:
 					redturn();
 					break;
-				case 50:
+				case 27:
 					difset();
 					break;
 			}
 			break;
 		case 4:
-			printf("Mode: Single player\nDifficulty: Hard\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Hard\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
 			do{
 				answerconf = getch();
-			}while((answerconf != 49) && (answerconf != 50));
+			}while((answerconf != 13) && (answerconf != 27));
 			system("cls");
 			switch(answerconf){
-				case 49:
+				case 13:
 					redturn();
 					break;
-				case 50:
+				case 27:
 					difset();
 					break;
 			}
 			break;
 		case 5:
-			printf("Mode: Single player\nDifficulty: Impossible\n\nDo you confirm the settings?\n[1] Yes\n[2] No, return");
+			printf("Mode: Single player\nDifficulty: Impossible\n\nDo you confirm the settings?\n[Enter] Yes\n[Esc] No, return");
 			do{
 				answerconf = getch();
-			}while((answerconf != 49) && (answerconf != 50));
+			}while((answerconf != 13) && (answerconf != 27));
 			system("cls");
 			switch(answerconf){
-				case 49:
+				case 13:
 					redturn();
 					break;
-				case 50:
+				case 27:
 					difset();
 					break;
 			}
@@ -162,7 +162,8 @@ void Con::setconf(){
 };
 void Con::redturn(){
 	showboard();
-	set(playerchoice(), 'r');
+	int tempy = playerchoice();
+	if(tempy != 100) set(tempy, 'r');
 };
 void Con::yellowturn(){
 	showboard();
@@ -174,7 +175,7 @@ void Con::yellowturn(){
 		default:
 			tempy = AIchoice(difficulty);
 	}
-	set(tempy, 'y');
+	if(tempy != 100) set(tempy, 'y');
 };
 void Con::showboard(){
 	system("color");
@@ -222,14 +223,15 @@ void Con::showboard(){
 	printf("\n\n");
 };
 int Con::playerchoice(){
-	printf("Select the column from 1 to 7 where you want to drop your checker");
+	printf("Select the column from 1 to 7 where you want to drop your checker\nIf you want to exit game press [Esc]");
 	int answercol;
 	bool napis = false;
 	char value;
 	do{
 		do{
 			answercol = getch();
-		}while((answercol != 49) && (answercol != 50) && (answercol != 51) && (answercol != 52) && (answercol != 53) && (answercol != 54) && (answercol != 55));
+		}while((answercol != 49) && (answercol != 50) && (answercol != 51) && (answercol != 52) && (answercol != 53) && (answercol != 54) && (answercol != 55) && (answercol != 27));
+		if(answercol == 27) return 100;
 		value = board[answercol - 49][0];
 		if(value != 'x' && napis == false){
 			printf("\nSelected column is full, please select another");
@@ -1377,92 +1379,6 @@ int Con::hard(){
 			//start of checking the capabilities
 			if((y >= 1) && (y <= 5)){
 				y--;
-				//start of opp x check
-				lengthleft = 0;
-				lengthright = 0;
-				x = i + (lengthright + 1);
-				if((x >= 0) && (x <= 6)){
-					value = board[x][y];
-					while(value == 'r'){
-						lengthright++;
-						x = i + (lengthright + 1);
-						if((x < 0) || (x > 6)) break;
-						value = board[x][y];
-					}
-				}
-				x = i - (lengthleft + 1);
-				if((x >= 0) && (x <= 6)){
-					value = board[x][y];
-					while(value == 'r'){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						if((x < 0) || (x > 6)) break;
-						value = board[x][y];
-					}
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3) amount = 1;
-				//end of x check
-				//start of opp xy check
-				lengthleft = 0;
-				lengthright = 0;
-				x = i + (lengthright + 1);
-				ty = y + (lengthright + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					value = board[x][ty];
-					while(value == 'r'){
-						lengthright++;
-						x = i + (lengthright + 1);
-						ty = y + (lengthright + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board[x][ty];
-					}
-				}
-				x = i - (lengthleft + 1);
-				ty = y - (lengthleft + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					value = board[x][ty];
-					while(value == 'r'){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						ty = y - (lengthleft + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board[x][ty];
-					}
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3) amount = 1;
-				//end of xy check
-				//start of opp yx check
-				lengthleft = 0;
-				lengthright = 0;
-				x = i + (lengthright + 1);
-				ty = y - (lengthright + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					value = board[x][ty];
-					while(value == 'r'){
-						lengthright++;
-						x = i + (lengthright + 1);
-						ty = y - (lengthright + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board[x][ty];
-					}
-				}
-				x = i - (lengthleft + 1);
-				ty = y + (lengthleft + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					value = board[x][ty];
-					while(value == 'r'){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						ty = y + (lengthleft + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board[x][ty];
-					}
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3) amount = 1;
-				//end of yx check
 				//start of his x check
 				lengthleft = 0;
 				lengthright = 0;
@@ -1487,7 +1403,7 @@ int Con::hard(){
 					}
 				}
 				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3) amount = 2;
+				if((sumlength >= 3) && (amount < 3000)) amount = 2;
 				//end of x check
 				//start of his xy check
 				lengthleft = 0;
@@ -1517,7 +1433,7 @@ int Con::hard(){
 					}
 				}
 				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3) amount = 2;
+				if((sumlength >= 3) && (amount < 3000)) amount = 2;
 				//end of xy check
 				//start of his yx check
 				lengthleft = 0;
@@ -1547,7 +1463,93 @@ int Con::hard(){
 					}
 				}
 				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3) amount = 2;
+				if((sumlength >= 3) && (amount < 3000)) amount = 2;
+				//end of yx check
+				//start of opp x check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				if((x >= 0) && (x <= 6)){
+					value = board[x][y];
+					while(value == 'r'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						if((x < 0) || (x > 6)) break;
+						value = board[x][y];
+					}
+				}
+				x = i - (lengthleft + 1);
+				if((x >= 0) && (x <= 6)){
+					value = board[x][y];
+					while(value == 'r'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						if((x < 0) || (x > 6)) break;
+						value = board[x][y];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 1;
+				//end of x check
+				//start of opp xy check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				ty = y + (lengthright + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						ty = y + (lengthright + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				x = i - (lengthleft + 1);
+				ty = y - (lengthleft + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						ty = y - (lengthleft + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 1;
+				//end of xy check
+				//start of opp yx check
+				lengthleft = 0;
+				lengthright = 0;
+				x = i + (lengthright + 1);
+				ty = y - (lengthright + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthright++;
+						x = i + (lengthright + 1);
+						ty = y - (lengthright + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				x = i - (lengthleft + 1);
+				ty = y + (lengthleft + 1);
+				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
+					value = board[x][ty];
+					while(value == 'r'){
+						lengthleft++;
+						x = i - (lengthleft + 1);
+						ty = y + (lengthleft + 1);
+						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
+						value = board[x][ty];
+					}
+				}
+				sumlength = lengthleft + lengthright;
+				if((sumlength >= 3) && (amount < 3000)) amount = 1;
 				//end of yx check
 			}
 			//end of checking the capabilities

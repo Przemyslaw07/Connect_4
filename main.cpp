@@ -18,5 +18,7 @@ Warning:
 */
 /*
 Change log:
-- turn on difficulty level hard 
+- fixed difficulty level hard 
+- add option to exit game
+- fixed option
 */
