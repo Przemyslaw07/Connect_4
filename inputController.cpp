@@ -53,6 +53,45 @@ namespace c4game{
             }
         }
     }
+    Keys InputController::getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const std::string* message, bool clearConsole){
+    if (clearConsole)
+        system("cls");
+    if(message)
+        std::cout << *message << std::endl;
+    std::string keysText;
+    for(size_t i = 0; i < keysOptions.size(); i++){
+        keysText.clear();
+        for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
+            keysText += getKeyString(keysOptions.at(i).keys.at(j)) + ", ";
+        if(!keysText.empty())
+            keysText.erase(keysText.size() - 2, 2);
+        std::cout << keysText << " " << keysOptions.at(i).message << std::endl;
+    }
+    Keys keyClicked;
+    bool isMessage = false;
+    while(true) {
+        keyClicked = static_cast<Keys>(getch());
+        for(size_t i = 0; i < keysOptions.size(); i++){
+            for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
+                if(keysOptions.at(i).keys.at(j) == keyClicked){
+                    if(keysOptions.at(i).condition){
+                        if(!keysOptions.at(i).condition(keyClicked, keysOptions.at(i).board)){
+                            if(!isMessage){
+                                std::cout << *keysOptions.at(i).falseConditionMessage << std::endl;
+                                isMessage = true;
+                            }
+                        }else{
+                            return keysOptions.at(i).keys.at(j);
+                        }
+                    }else{
+                        return keysOptions.at(i).keys.at(j);
+                    }
+                }
+
+                
+        }
+    }
+}
     bool InputController::isKeyDefine(Keys key){
         switch (key){
             case key_0:

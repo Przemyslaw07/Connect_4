@@ -81,7 +81,7 @@ namespace c4game{
 	}
 	bool Board::isBoardFull(){
 		for(int i = 0; i < WIDHT; i++){
-			for(int j = 0; j < HEIGHT; i++){
+			for(int j = 0; j < HEIGHT; j++){
 				if(board[i][j] == Checkers::none)
 					return false;
 			}

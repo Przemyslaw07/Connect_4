@@ -25,28 +25,12 @@ namespace c4game{
 	int Player::chooseCol(Board& board){
 		std::string message = "Select column from 1 to 7 where you want to drop your checker";
 		std::string errorMessage = "Selected column is full, please select another";
-		std::vector<KeysOption> option;
-		option.push_back(KeysOption{std::vector<Keys>{key_1, key_2, key_3, key_4, key_5, key_6, key_7}, std::string("Select column")});
-		option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("Exit game")});
+		std::vector<KeysOptionWithCondition> option;
+		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_1, key_2, key_3, key_4, key_5, key_6, key_7}, std::string("Select column"), board, inputCondition, &errorMessage});
+		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_Esc}, std::string("Exit game"), board, nullptr, nullptr});
 
-		Keys selectedKey;/*
-		Checkers checker;
-		int column;
-		bool isMessage = false;
-
-		do{
-			selectedKey = InputController::getKeyOption(option, &message, false);
-			if(selectedKey == key_Esc) return 8;
-			column = static_cast<int>(selectedKey) - 49;
-			checker = board.getChecker(column, 0);
-			if(checker != Checkers::none && !isMessage){
-				std::cout << "Selected column is full, please select another" <<std::endl;
-				isMessage = true;
-			}
-		}while(checker != Checkers::none);*/
-
-		selectedKey = InputController::getKeyOptionWithCondition(option, &message, false, &errorMessage, inputCondition, board);
-
+		Keys selectedKey = InputController::getKeyOptionWithCondition(option, &message, false);
+		if(selectedKey == key_Esc) return 8;
 		return static_cast<int>(selectedKey) - 49;
 	}
 	std::string Player::getDifficultyName(){
