@@ -1,22 +1,39 @@
-all: app.exe
+# Compiler and flags
+CXX      := g++
+CXXFLAGS := -Wall -Wextra -pedantic -std=c++20 -g
+LDFLAGS  :=
 
-board.o: board.cpp
-	g++ -c board.cpp -o board.o
+# Target
+TARGET := app.exe
 
-player.o: player.cpp
-	g++ -c player.cpp -o player.o
+# Sources and objects
+SRCS := board.cpp player.cpp app.cpp main.cpp inputController.cpp
+OBJS := $(SRCS:.cpp=.o)
 
-main.o: main.cpp
-	g++ -c main.cpp -o main.o
+# Default rule
+all: $(TARGET)
 
-app.o: app.cpp
-	g++ -c app.cpp -o app.o
+# Link step
+$(TARGET): $(OBJS)
+	@echo Linking $(TARGET)...
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(TARGET)
+	@echo Build successful.
 
-app.exe: board.o player.o app.o main.o
-	g++ board.o player.o app.o main.o -o app.exe
+# Compile step
+%.o: %.cpp
+	@echo Compiling $<...
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-run: app.exe
-	./app.exe
+# Run the program
+run: $(TARGET)
+	@echo Running $(TARGET)...
+	./$(TARGET)
 
+# Clean build artifacts
 clean:
-	del board.o, player.o, app.o, main.o, app.exe
+	@echo Cleaning build files...
+	del /Q $(OBJS) $(TARGET)
+	@echo Clean complete.
+
+# Force rebuild
+rebuild: clean all

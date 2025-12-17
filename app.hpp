@@ -2,6 +2,7 @@
 
 #include "board.hpp"
 #include "player.hpp"
+#include "inputController.hpp"
 
 #include <vector>
 #include <conio.h>

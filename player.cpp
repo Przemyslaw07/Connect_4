@@ -20,22 +20,28 @@ namespace c4game{
 	}
 	//player
 	int Player::chooseCol(Board& board){
-		printf("\nSelect the column from 1 to 7 where you want to drop your checker\nIf you want to exit game press [Esc]");
-		int answercol;
-		bool napis = false;
-		char value;
+		std::string message = "Select column from 1 to 7 where you want to drop your checker";
+		std::vector<KeysOption> option;
+		option.push_back(KeysOption{std::vector<Keys>{key_1, key_2, key_3, key_4, key_5, key_6, key_7}, std::string("Select column")});
+		option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("Exit game")});
+
+		Keys selectedKey;
+		Checkers checker;
+		int column;
+		bool isMessage = false;
+
 		do{
-			do{
-				answercol = getch();
-			}while((answercol != 49) && (answercol != 50) && (answercol != 51) && (answercol != 52) && (answercol != 53) && (answercol != 54) && (answercol != 55) && (answercol != 27));
-			if(answercol == 27) return 8;
-			value = board.getData(answercol - 49, 0);
-			if(value != Checkers::none && napis == false){
-				printf("\nSelected column is full, please select another");
-				napis = true;
+			selectedKey = InputController::getKeyOption(option, &message, false);
+			if(selectedKey == key_Esc) return 8;
+			column = static_cast<int>(selectedKey) - 49;
+			checker = board.getData(column, 0);
+			if(checker != Checkers::none && !isMessage){
+				std::cout << "Selected column is full, please select another" <<std::endl;
+				isMessage = true;
 			}
-		}while(value != Checkers::none);
-		return (answercol - 49);
+		}while(checker != Checkers::none);
+
+		return column;
 	}
 	std::string Player::getDifficultyName(){
 		return std::string{"Player"};

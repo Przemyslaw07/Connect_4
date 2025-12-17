@@ -1,6 +1,7 @@
 #pragma once
 
 #include "board.hpp"
+#include "inputController.hpp"
 
 #include <cstdlib>
 #include <memory>
@@ -9,6 +10,7 @@
 #include <conio.h>
 #include <ctime>
 #include <vector>
+#include <iostream>
 
 namespace c4game{
     enum DifficultyLevel{

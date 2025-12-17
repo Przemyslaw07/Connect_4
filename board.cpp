@@ -57,13 +57,6 @@ namespace c4game{
 			printf("\x1B[44m \x1B[0m"); //blue
 		}
 		printf("\n\n");
-		/*
-		for (int i = 0; i < WIDHT; i++){
-			for (int j = 0; j < HEIGHT; j++){
-				printf("%i", board[i][j]);
-			}
-				printf("\n");
-		}*/
 	
 	}
 	BoardInfo Board::dropChecker(int x, Checkers checker){
