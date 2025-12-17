@@ -5,16 +5,20 @@ namespace c4game{
         players.resize(2);
     }
     void Connect4App::run(){
+        std::vector simulationWaitKeys{key_Space};
+        std::string simulationWaitString("Press space to see next move");
         setSettings();
         while (appStatus == AppStatus::open){
-            board.display();
+            board.display(true);
             board.dropChecker(players.at(currentPlayer)->chooseCol(board), (currentPlayer == 0 ? Checkers::Player1Checker : Checkers::Player2Checker));
             if(board.getStatus() != BoardInfo::gameOn){
-                board.display();
+                board.display(true);
                 endGameMessage();
                 continue;
             }
-                currentPlayer = (currentPlayer + 1) & 1;
+            if(gameType == simulation)
+                InputController::getKey(&simulationWaitKeys, &simulationWaitString, false);
+            currentPlayer = (currentPlayer + 1) & 1;
         }
     }
     std::string Connect4App::getGameTypeName(){
@@ -110,7 +114,7 @@ namespace c4game{
 
                 message = "Select the difficulty level of the yellow bot";
                 selectedKey = InputController::getKeyOption(option, &message, true);
-                players.at(0) = BasePlayer::createPlayer(static_cast<DifficultyLevel>(static_cast<int>(selectedKey) - 48));
+                players.at(1) = BasePlayer::createPlayer(static_cast<DifficultyLevel>(static_cast<int>(selectedKey) - 48));
         }
         //confirm setting
         message = "Mode: " + getGameTypeName();

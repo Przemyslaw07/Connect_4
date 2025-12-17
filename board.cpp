@@ -11,53 +11,43 @@ namespace c4game{
 			}
 		}
 	}
-	void Board::display(){
-        system("cls");
-		
-		system("color");
-		for(int i = 0; i < 44; i++){
-			printf("\x1B[44m \x1B[0m"); //blue
-		}
-		printf("\n");
-		printf("\x1B[44m \x1B[0m");
-		for(int i = 0; i < 7; i++){
-			printf("\x1B[44m \x1B[0m");
-			printf("\x1B[47;30mCol%i\x1B[0m",i+1);
-			printf("\x1B[44m \x1B[0m");
-		}
-		printf("\x1B[44m \x1B[0m\n");
+	void Board::display(bool clearConsole){
+		std::string boardString{""};
+		if(clearConsole)
+        	system("cls");
+		for(int i = 0; i < 44; i++)
+			boardString += "\x1B[44m "; //blue
+		boardString += "\n\x1B[44m ";
+		for(int i = 0; i < 7; i++)
+			boardString += "\x1B[44m \x1B[47;30mCol" + std::string(1, static_cast<char>(i + 49)) + "\x1B[44m ";
+		boardString += "\x1B[44m \n";
 		for(int ty = 0; ty < 6; ty++){
-			for(int i2 = 0; i2 < 44; i2++){
-				printf("\x1B[44m \x1B[0m"); //blue
-			}
-			printf("\n");
+			for(int i2 = 0; i2 < 44; i2++)
+				boardString += "\x1B[44m "; //blue
+			boardString += "\n";
 			for(int i1 = 0; i1 < 2; i1++){
-				printf("\x1B[44m \x1B[0m"); //blue
+				boardString += "\x1B[44m "; //blue
 				for(int tx = 0; tx < 7; tx++){
-					printf("\x1B[44m \x1B[0m"); //blue
-					if(board[tx][ty] == Checkers::Player1Checker){
-						for(int i2 = 0; i2 < 4; i2++){
-							printf("\x1B[41m \x1B[0m"); //red
-						}
-					}else if(board[tx][ty] == Checkers::Player2Checker){
-						for(int i2 = 0; i2 < 4; i2++){
-							printf("\x1B[43m \x1B[0m"); //yellow
-						}
-					}else{
-						for(int i2 = 0; i2 < 4; i2++){
-							putch(' ');
-						}
-					}
-					printf("\x1B[44m \x1B[0m"); //blue
+					boardString += "\x1B[44m "; //blue
+					if(board[tx][ty] == Checkers::Player1Checker)
+						for(int i2 = 0; i2 < 4; i2++)
+							boardString += "\x1B[41m "; //red
+					else if(board[tx][ty] == Checkers::Player2Checker)
+						for(int i2 = 0; i2 < 4; i2++)
+							boardString += "\x1B[43m "; //yellow
+					else
+						for(int i2 = 0; i2 < 4; i2++)
+							boardString += "\x1B[0m ";
+					boardString += "\x1B[44m "; //blue
 				}
-				printf("\x1B[44m \x1B[0m\n"); //blue
+				boardString += "\x1B[44m \n"; //blue
 			}
 		}
-		for(int i2 = 0; i2 < 44; i2++){
-			printf("\x1B[44m \x1B[0m"); //blue
-		}
-		printf("\n\n");
-	
+		for(int i2 = 0; i2 < 44; i2++)
+			boardString += "\x1B[44m "; //blue
+		boardString += "\x1B[0m\n\n";
+		system("color");
+		std::cout << boardString;
 	}
 	BoardInfo Board::dropChecker(int x, Checkers checker){
 		if(x == 8){
@@ -139,16 +129,6 @@ namespace c4game{
 		if(amount >= 4) winbool = true;
 		amount = 1;
 		tc = 1;
-		//simulation wait
-		/*
-		if(gt == 2){
-			int simwait;
-			printf("press space to see next move");
-			do{
-				simwait = getch();
-			}while(simwait != 32);
-		}
-			*/
 		//win check
 		if(winbool == true){
 			status = BoardInfo::gameOver_Win;

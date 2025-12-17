@@ -5,9 +5,7 @@
 #include "inputController.hpp"
 
 #include <vector>
-#include <conio.h>
 #include <memory>
-#include <stdio.h>
 #include <string>
 #include <iostream>
 

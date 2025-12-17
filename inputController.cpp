@@ -17,7 +17,7 @@ namespace c4game{
         Keys keyClicked;
         while(true) {
             keyClicked = static_cast<Keys>(getch());
-            if(acceptedKeys){
+            if(!acceptedKeys){
                 if (isKeyDefine(keyClicked))
                     return keyClicked;
             }else{

@@ -3,11 +3,8 @@
 #include "board.hpp"
 #include "inputController.hpp"
 
-#include <cstdlib>
 #include <memory>
 #include <string>
-#include <stdio.h>
-#include <conio.h>
 #include <ctime>
 #include <vector>
 #include <iostream>

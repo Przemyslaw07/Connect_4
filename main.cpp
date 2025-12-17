@@ -5,8 +5,3 @@ int main() {
 	app.run();
 	return 0;
 }
-
-/*
-Change log:
-- added input controller system
-*/

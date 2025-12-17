@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <iostream>
 #include <conio.h>
 
 #define DEFINE_KEYS_AMOUNT 13

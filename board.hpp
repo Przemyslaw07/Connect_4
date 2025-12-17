@@ -1,8 +1,7 @@
 #pragma once
 
-#include <cstdlib>
-#include <stdio.h>
-#include <conio.h>
+#include <string>
+#include <iostream>
 
 namespace c4game{
     enum Checkers{
@@ -20,7 +19,7 @@ namespace c4game{
         public:
             Board();
             BoardInfo dropChecker(int x, Checkers checker);
-            void display();
+            void display(bool clearConsole);
             void clear();
             BoardInfo getStatus() const { return status; }
             Checkers getData(int x, int y) const { return board[x][y]; }
