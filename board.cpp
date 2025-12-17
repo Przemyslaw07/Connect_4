@@ -62,93 +62,45 @@ namespace c4game{
 
 		return checkBoard(checker, x, y-1);
 	}
+	int Board::countCheckersInLine(int x, int y, Checkers checker, CheckDirection direction, bool countOrigin) const{
+		int amount = 0;
+		while((x <= (WIDHT - 1)) && (x >= 0) && (y <= (HEIGHT - 1)) && (y >= 0) && (checker == board[x][y])){
+			amount++;
+			if(direction == check_Up || direction == check_UpLeft || direction == check_UpRight)
+				y--;
+			if(direction == check_Down || direction == check_DownLeft || direction == check_DownRight)
+				y++;
+			if (direction == check_Left || direction == check_DownLeft || direction == check_UpLeft)
+				x--;
+			if(direction == check_Right || direction == check_DownRight || direction == check_UpRight)
+				x++;
+		}
+		if(!countOrigin && amount > 0)
+			amount--;
+		return amount;
+	}
+	bool Board::isBoardFull(){
+		for(int i = 0; i < WIDHT; i++){
+			for(int j = 0; j < HEIGHT; i++){
+				if(board[i][j] == Checkers::none)
+					return false;
+			}
+		}
+		return true;
+	}
 	BoardInfo Board::checkBoard(Checkers checker, int x, int y){
-		bool winbool = false;
-		int amount, tc;
-		char value;
-		// x
-		amount = 1;
-		tc = 1;
-		value = board[x+tc][y];
-		while((x+tc <= 6) && (x+tc >= 0) && (value == checker)){
-			amount++;
-			tc++;
-			value = board[x+tc][y];
-		}
-		tc = 1;
-		value = board[x-tc][y];
-		while((x-tc <= 6) && (x-tc >= 0) && (value == checker)){
-			amount++;
-			tc++;
-			value = board[x-tc][y];
-		}
-		if(amount >= 4) winbool = true;
-		// y
-		amount = 1;
-		tc = 1;
-		value = board[x][y+tc];
-		while((y+tc <= 5) && (y+tc >= 0) && (value == checker)){
-			amount++;
-			tc++;
-			value = board[x][y+tc];
-		}
-		if(amount >= 4) winbool = true;
-		// xy+-
-		amount = 1;
-		tc = 1;
-		value = board[x+tc][y-tc];
-		while((x+tc <= 6) && (x+tc >= 0) && (y-tc <= 5) && (y-tc >= 0) && (value == checker)){
-			amount++;
-			tc++;
-			value = board[x+tc][y-tc];
-		}
-		tc = 1;
-		value = board[x-tc][y+tc];
-		while((x-tc <= 6) && (x-tc >= 0) && (y+tc <= 5) && (y+tc >= 0) && (value == checker)){
-			amount++;
-			tc++;
-			value = board[x-tc][y+tc];
-		}
-		if(amount >= 4) winbool = true;
-		// xy++
-		amount = 1;
-		tc = 1;
-		value = board[x+tc][y+tc];
-		while((x+tc <= 6) && (x+tc >= 0) && (y+tc <= 5) && (y+tc >= 0) && (value == checker)){
-			amount++;
-			tc++;
-			value = board[x+tc][y+tc];
-		}
-		tc = 1;
-		value = board[x-tc][y-tc];
-		while((x-tc <= 6) && (x-tc >= 0) && (y-tc <= 5) && (y-tc >= 0) && (value == checker)){
-			amount++;
-			tc++;
-			value = board[x-tc][y-tc];
-		}
-		if(amount >= 4) winbool = true;
-		amount = 1;
-		tc = 1;
-		//win check
-		if(winbool == true){
+		if(countCheckersInLine(x, y, checker, check_Right) + countCheckersInLine(x, y, checker, check_Left, false) >= 4
+		|| countCheckersInLine(x, y, checker, check_Down) >= 4
+		|| countCheckersInLine(x, y, checker, check_DownLeft) + countCheckersInLine(x, y, checker, check_UpRight, false) >= 4
+		|| countCheckersInLine(x, y, checker, check_DownRight) + countCheckersInLine(x, y, checker, check_UpLeft, false) >= 4){
 			status = BoardInfo::gameOver_Win;
 			return BoardInfo::gameOver_Win;
-		}else{
-			Checkers valuecheck;
-			bool draw = true;
-			for(int i = 0; i < 7; i++){
-				valuecheck = board[i][0];
-				if(valuecheck == Checkers::none){
-					draw = false;
-					break;
-				}
-			}
-			if(draw == true){
-				status = BoardInfo::gameOver_Draw;
-				return BoardInfo::gameOver_Draw;
-			}
-			status = BoardInfo::gameOn;
-			return BoardInfo::gameOn;
 		}
+		if(isBoardFull()){
+			status = BoardInfo::gameOver_Draw;
+			return BoardInfo::gameOver_Draw;
+		}
+		status = BoardInfo::gameOn;
+		return BoardInfo::gameOn;
 	}
 }// namespace c4game

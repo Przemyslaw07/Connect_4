@@ -1,7 +1,7 @@
 #include "inputController.hpp"
 
 namespace c4game{
-    Keys InputController::getKey(const std::vector<Keys>* acceptedKeys, std::string* message, bool clearConsole){
+    Keys InputController::getKey(const std::vector<Keys>* acceptedKeys, const std::string* message, bool clearConsole){
         if (clearConsole)
             system("cls");
         if(message)
@@ -28,7 +28,7 @@ namespace c4game{
             }
         }
     }
-    Keys InputController::getKeyOption(const std::vector<KeysOption>& keysOptions, std::string* message, bool clearConsole){
+    Keys InputController::getKeyOption(const std::vector<KeysOption>& keysOptions, const std::string* message, bool clearConsole){
         if (clearConsole)
             system("cls");
         if(message)
