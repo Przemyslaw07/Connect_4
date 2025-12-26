@@ -9,9 +9,11 @@
 
 #ifdef _WIN32
     #include <conio.h>
+    #define ENTERKEY 13
 #else
     #include <termios.h>
     #include <unistd.h>
+    #define ENTERKEY 10
 #endif
 
 #include <concepts>
@@ -32,7 +34,7 @@ namespace c4game{
         key_7 = 55, 
         key_8 = 56,
         key_9 = 57, 
-        key_Enter = 10,
+        key_Enter = ENTERKEY,
         key_Esc = 27, 
         key_Space = 32
     };
