@@ -32,7 +32,7 @@ namespace c4game{
         key_7 = 55, 
         key_8 = 56,
         key_9 = 57, 
-        key_Enter = 13,
+        key_Enter = 10,
         key_Esc = 27, 
         key_Space = 32
     };

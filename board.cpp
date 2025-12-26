@@ -51,7 +51,9 @@ namespace c4game{
 		for(int i2 = 0; i2 < 44; i2++)
 			boardString += "\x1B[44m "; //blue
 		boardString += "\x1B[0m\n\n";
-		system("color");
+		#ifdef _WIN32
+			system("color");
+		#endif
 		std::cout << boardString;
 	}
 	BoardInfo Board::dropChecker(int x, Checkers checker){

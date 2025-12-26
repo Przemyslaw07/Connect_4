@@ -3,8 +3,16 @@ CXX      := g++
 CXXFLAGS := -Wall -Wextra -pedantic -std=c++20 -g
 LDFLAGS  :=
 
-# Target
-TARGET := app
+# Detect OS
+ifeq ($(OS),Windows_NT)
+	RM := del /Q
+	TARGET := app.exe
+	RUN := $(TARGET)
+else
+	RM := rm -f
+	TARGET := app
+	RUN := ./$(TARGET)
+endif
 
 # Sources and objects
 SRCS := board.cpp player.cpp app.cpp main.cpp inputController.cpp
@@ -27,12 +35,12 @@ $(TARGET): $(OBJS)
 # Run the program
 run: $(TARGET)
 	@echo Running $(TARGET)...
-	./$(TARGET)
+	$(RUN)
 
 # Clean build artifacts
 clean:
 	@echo Cleaning build files...
-	del /Q $(OBJS) $(TARGET)
+	$(RM) $(OBJS) $(TARGET)
 	@echo Clean complete.
 
 # Force rebuild
