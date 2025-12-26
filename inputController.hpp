@@ -6,7 +6,14 @@
 #include <vector>
 #include <iostream>
 #include <iostream>
-#include <conio.h>
+
+#ifdef _WIN32
+    #include <conio.h>
+#else
+    #include <termios.h>
+    #include <unistd.h>
+#endif
+
 #include <concepts>
 #include <type_traits>
 #include <utility>
@@ -49,5 +56,23 @@ namespace c4game{
         private:
             static bool isKeyDefine(Keys key);
             static std::string getKeyString(Keys key);
+            static char getKey(){
+                char ch;
+                #ifdef _WIN32
+                    ch = getch();
+                #else
+                    termios oldt, newt;
+
+                    tcgetattr(STDIN_FILENO, &oldt);
+                    newt = oldt;
+                    newt.c_lflag &= ~(ICANON | ECHO);
+                    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+
+                    read(STDIN_FILENO, &ch, 1);
+
+                    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+                #endif
+                return ch;
+            }
     };
 }//namespace c4game

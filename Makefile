@@ -4,7 +4,7 @@ CXXFLAGS := -Wall -Wextra -pedantic -std=c++20 -g
 LDFLAGS  :=
 
 # Target
-TARGET := app.exe
+TARGET := app
 
 # Sources and objects
 SRCS := board.cpp player.cpp app.cpp main.cpp inputController.cpp

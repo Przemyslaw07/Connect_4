@@ -2,8 +2,13 @@
 
 namespace c4game{
     Keys InputController::getKey(const std::vector<Keys>* acceptedKeys, const std::string* message, bool clearConsole){
-        if (clearConsole)
-            system("cls");
+		if(clearConsole){
+			#ifdef _WIN32
+        		system("cls");
+			#else
+        		system("clear");
+			#endif
+		}
         if(message)
             std::cout << *message << std::endl;
         if(acceptedKeys){
@@ -16,7 +21,7 @@ namespace c4game{
         }
         Keys keyClicked;
         while(true) {
-            keyClicked = static_cast<Keys>(getch());
+            keyClicked = static_cast<Keys>(getKey());
             if(!acceptedKeys){
                 if (isKeyDefine(keyClicked))
                     return keyClicked;
@@ -29,8 +34,13 @@ namespace c4game{
         }
     }
     Keys InputController::getKeyOption(const std::vector<KeysOption>& keysOptions, const std::string* message, bool clearConsole){
-        if (clearConsole)
-            system("cls");
+		if(clearConsole){
+			#ifdef _WIN32
+        		system("cls");
+			#else
+        		system("clear");
+			#endif
+		}
         if(message)
             std::cout << *message << std::endl;
         std::string keysText;
@@ -44,7 +54,7 @@ namespace c4game{
         }
         Keys keyClicked;
         while(true) {
-            keyClicked = static_cast<Keys>(getch());
+            keyClicked = static_cast<Keys>(getKey());
             for(size_t i = 0; i < keysOptions.size(); i++){
                 for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
                     if(keysOptions.at(i).keys.at(j) == keyClicked)
@@ -54,8 +64,13 @@ namespace c4game{
         }
     }
     Keys InputController::getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const std::string* message, bool clearConsole){
-    if (clearConsole)
-        system("cls");
+		if(clearConsole){
+			#ifdef _WIN32
+        		system("cls");
+			#else
+        		system("clear");
+			#endif
+		}
     if(message)
         std::cout << *message << std::endl;
     std::string keysText;
@@ -70,7 +85,7 @@ namespace c4game{
     Keys keyClicked;
     bool isMessage = false;
     while(true) {
-        keyClicked = static_cast<Keys>(getch());
+        keyClicked = static_cast<Keys>(getKey());
         for(size_t i = 0; i < keysOptions.size(); i++){
             for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
                 if(keysOptions.at(i).keys.at(j) == keyClicked){

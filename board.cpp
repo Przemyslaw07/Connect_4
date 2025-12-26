@@ -13,8 +13,13 @@ namespace c4game{
 	}
 	void Board::display(bool clearConsole){
 		std::string boardString{""};
-		if(clearConsole)
-        	system("cls");
+		if(clearConsole){
+			#ifdef _WIN32
+        		system("cls");
+			#else
+        		system("clear");
+			#endif
+		}
 		for(int i = 0; i < 44; i++)
 			boardString += "\x1B[44m "; //blue
 		boardString += "\n\x1B[44m ";
