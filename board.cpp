@@ -1,15 +1,26 @@
 #include "board.hpp"
 
 namespace c4game{
+	Coordinates& Coordinates::move(CheckDirection direction, int offset){
+		if(direction == check_Up || direction == check_UpLeft || direction == check_UpRight)
+			y -= offset;
+		if(direction == check_Down || direction == check_DownLeft || direction == check_DownRight)
+			y += offset;
+		if (direction == check_Left || direction == check_DownLeft || direction == check_UpLeft)
+			x -= offset;
+		if(direction == check_Right || direction == check_DownRight || direction == check_UpRight)
+			x += offset;
+		return *this;
+	}
 	Board::Board(){
 		clear();
 	}
 	void Board::clear(){
-		for (int i = 0; i < WIDTH; i++){
-			for (int j = 0; j < HEIGHT; j++){
+		for (int i = 0; i < BOARD_SIZE.x; i++){
+			for (int j = 0; j < BOARD_SIZE.y; j++){
 				board[i][j] = Checkers::none;
 			}
-			columnEmptySpot[i] = HEIGHT - 1;
+			columnEmptySpot[i] = BOARD_SIZE.y - 1;
 		}
 	}
 	void Board::display(bool clearConsole){
@@ -66,55 +77,55 @@ namespace c4game{
 		board[x][y] = checker;
 		columnEmptySpot[x]--;
 
-		return checkBoard(checker, x, y);
+		return checkBoard(checker, Coordinates{x, y});
 	}
-    Checkers Board::getChecker(int x, int y) const { 
-		assert((x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT) && "Coordinates out of scope");
-		return board[x][y]; 
+    Checkers Board::getChecker(Coordinates coordinates) const { 
+		assert((coordinates.x >= 0 && coordinates.y >= 0 && coordinates.x < BOARD_SIZE.x && coordinates.y < BOARD_SIZE.y) && "Coordinates out of scope");
+		return board[coordinates.x][coordinates.y]; 
 	}
-    Checkers Board::tryGetChecker(int x, int y) const { 
-		if(x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT)
-			return board[x][y]; 
+    Checkers Board::tryGetChecker(Coordinates coordinates) const { 
+		if(coordinates.x >= 0 && coordinates.y >= 0 && coordinates.x < BOARD_SIZE.x && coordinates.y < BOARD_SIZE.y)
+			return board[coordinates.x][coordinates.y]; 
 		return Checkers::none;
 	}
-    Checkers Board::getChecker(int x, int y, CheckDirection direction, int offset) const{
-		changeCoordinates(x, y, direction, offset);
-		return getChecker(x, y);
+    Checkers Board::getChecker(Coordinates coordinates, CheckDirection direction, int offset) const{
+		coordinates.move(direction, offset);
+		return getChecker(coordinates);
 	}
-    Checkers Board::tryGetChecker(int x, int y, CheckDirection direction, int offset) const{
-		changeCoordinates(x, y, direction, offset);
-		if(x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT){
-			return tryGetChecker(x, y);
+    Checkers Board::tryGetChecker(Coordinates coordinates, CheckDirection direction, int offset) const{
+		coordinates.move(direction, offset);
+		if(coordinates.x >= 0 && coordinates.y >= 0 && coordinates.x < BOARD_SIZE.x && coordinates.y < BOARD_SIZE.y){
+			return tryGetChecker(coordinates);
 		}
 		return Checkers::none;
 	}
-	int Board::countCheckersInLine(int x, int y, Checkers checker, CheckDirection direction, bool countOrigin) const{
+	int Board::countCheckersInLine(Coordinates coordinates, Checkers checker, CheckDirection direction, bool countOrigin) const{
 		int amount = 0;
-		while((x <= (WIDTH - 1)) && (x >= 0) && (y <= (HEIGHT - 1)) && (y >= 0) && (checker == getChecker(x, y))){
+		while((coordinates.x <= (BOARD_SIZE.x - 1)) && (coordinates.x >= 0) && (coordinates.y <= (BOARD_SIZE.y - 1)) && (coordinates.y >= 0) && (checker == getChecker(coordinates))){
 			amount++;
-			changeCoordinates(x, y, direction, 1);
+			coordinates.move(direction, 1);
 		}
 		if(!countOrigin && amount > 0)
 			amount--;
 		return amount;
 	}
 	int Board::getNextEmpty(int x) const{
-		if(x >= 0 && x < WIDTH)
+		if(x >= 0 && x < BOARD_SIZE.x)
 			return columnEmptySpot[x];
 		return -1;
 	}
 	bool Board::isBoardFull() const{
-		for(int i = 0; i < WIDTH; i++){
+		for(int i = 0; i < BOARD_SIZE.x; i++){
 			if(getNextEmpty(i) != -1)
 				return false;
 		}
 		return true;
 	}
-	BoardInfo Board::checkBoard(Checkers checker, int x, int y){
-		if(countCheckersInLine(x, y, checker, check_Right) + countCheckersInLine(x, y, checker, check_Left, false) >= 4
-		|| countCheckersInLine(x, y, checker, check_Down) >= 4
-		|| countCheckersInLine(x, y, checker, check_DownLeft) + countCheckersInLine(x, y, checker, check_UpRight, false) >= 4
-		|| countCheckersInLine(x, y, checker, check_DownRight) + countCheckersInLine(x, y, checker, check_UpLeft, false) >= 4){
+	BoardInfo Board::checkBoard(Checkers checker, Coordinates coordinates){
+		if(countCheckersInLine(coordinates, checker, check_Right) + countCheckersInLine(coordinates, checker, check_Left, false) >= 4
+		|| countCheckersInLine(coordinates, checker, check_Down) >= 4
+		|| countCheckersInLine(coordinates, checker, check_DownLeft) + countCheckersInLine(coordinates, checker, check_UpRight, false) >= 4
+		|| countCheckersInLine(coordinates, checker, check_DownRight) + countCheckersInLine(coordinates, checker, check_UpLeft, false) >= 4){
 			status = BoardInfo::gameOver_Win;
 			return BoardInfo::gameOver_Win;
 		}
@@ -124,15 +135,5 @@ namespace c4game{
 		}
 		status = BoardInfo::gameOn;
 		return BoardInfo::gameOn;
-	}
-	void Board::changeCoordinates(int& x, int& y, CheckDirection direction, int offset) const{
-		if(direction == check_Up || direction == check_UpLeft || direction == check_UpRight)
-			y -= offset;
-		if(direction == check_Down || direction == check_DownLeft || direction == check_DownRight)
-			y += offset;
-		if (direction == check_Left || direction == check_DownLeft || direction == check_UpLeft)
-			x -= offset;
-		if(direction == check_Right || direction == check_DownRight || direction == check_UpRight)
-			x += offset;
 	}
 }// namespace c4game

@@ -26,32 +26,35 @@ namespace c4game{
         check_DownRight = 6,
         check_DownLeft = 7
     };
+    struct Coordinates{
+        int x;
+        int y;
+        Coordinates& move(CheckDirection direction, int offset = 1);
+    };
     class Board{
         public:
-            static constexpr int WIDTH = 7;
-            static constexpr int HEIGHT = 6;
+            static constexpr Coordinates BOARD_SIZE{7, 6};
 
             Board();
             BoardInfo dropChecker(int x, Checkers checker);
             void display(bool clearConsole);
             void clear();
             BoardInfo getStatus() const { return status; }
-            Checkers getChecker(int x, int y) const;
-            Checkers tryGetChecker(int x, int y) const; // try get checker if failed return Checker::none
-            Checkers getChecker(int x, int y, CheckDirection direction, int offset) const;
-            Checkers tryGetChecker(int x, int y, CheckDirection direction, int offset) const;
-            int countCheckersInLine(int x, int y, Checkers checker, CheckDirection direction, bool countOrigin = true) const;
+            Checkers getChecker(Coordinates coordinates) const;
+            Checkers tryGetChecker(Coordinates coordinates) const; // try get checker if failed return Checker::none
+            Checkers getChecker(Coordinates coordinates, CheckDirection direction, int offset) const;
+            Checkers tryGetChecker(Coordinates coordinates, CheckDirection direction, int offset) const;
+            int countCheckersInLine(Coordinates coordinates, Checkers checker, CheckDirection direction, bool countOrigin = true) const;
             int getNextEmpty(int x) const; // if full or wrong coordinates: -1
             bool isBoardFull() const;
 
             Board(const Board&) = delete;
             Board& operator=(const Board&) = delete;
         private:
-			Checkers board[WIDTH][HEIGHT]; // spots form 0 to WIDTH/HEIGHT - 1
-			int columnEmptySpot[WIDTH]; // next spot in column that have none checker (if column full value: -1)
+			Checkers board[BOARD_SIZE.x][BOARD_SIZE.y]; // spots form 0 to WIDTH/HEIGHT - 1
+			int columnEmptySpot[BOARD_SIZE.x]; // next spot in column that have none checker (if column full value: -1)
             BoardInfo status;
 
-            BoardInfo checkBoard(Checkers checker, int x, int y);
-            void changeCoordinates(int& x, int& y, CheckDirection direction, int offset) const;
+            BoardInfo checkBoard(Checkers checker, Coordinates coordinates);
     };
 }//namespace c4game

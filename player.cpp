@@ -38,21 +38,15 @@ namespace c4game{
 	}
 	//very easy
 	int VeryEasyBot::chooseCol(Board& board){
-		int y, score, max = 0;
+		int score, max = 0;
 		std::vector<int> maxIndices{};
-		for(int x = 0; x < Board::WIDTH; x++){
-			y = board.getNextEmpty(x);
+		for(int x = 0; x < Board::BOARD_SIZE.x; x++){
+			Coordinates coordinates = Coordinates{x, board.getNextEmpty(x)};
 			score = 0;
-			if(y != -1){
-				if(board.tryGetChecker(x, y, CheckDirection::check_Left, 1) != Checkers::none) score++;
-				if(board.tryGetChecker(x, y, CheckDirection::check_Right, 1) != Checkers::none) score++;
-				if(board.tryGetChecker(x, y, CheckDirection::check_Down, 1) != Checkers::none) score++;
-				if(board.tryGetChecker(x, y, CheckDirection::check_DownLeft, 1) != Checkers::none) score++;
-				if(board.tryGetChecker(x, y, CheckDirection::check_DownRight, 1) != Checkers::none) score++;
-				if(board.tryGetChecker(x, y, CheckDirection::check_UpLeft, 1) != Checkers::none) score++;
-				if(board.tryGetChecker(x, y, CheckDirection::check_UpRight, 1) != Checkers::none) score++;
-			}else{
+			if(coordinates.y == -1)
 				continue;
+			for(CheckDirection direction : {CheckDirection::check_Left, CheckDirection::check_Right, CheckDirection::check_Down, CheckDirection::check_DownLeft, CheckDirection::check_DownRight, CheckDirection::check_UpLeft, CheckDirection::check_UpRight}){
+				if(board.tryGetChecker(coordinates, direction, 1) != Checkers::none) score++;
 			}
 			if(score == max){
 				maxIndices.push_back(x);
@@ -63,189 +57,66 @@ namespace c4game{
 			}
 		}
 		srand(time(NULL));
-		int val = maxIndices.at(rand() % maxIndices.size());
-		return val;
+		return maxIndices.at(rand() % maxIndices.size());
 	}
 	std::string VeryEasyBot::getDifficultyName(){
 		return std::string{"Very Easy"};
 	}
 	//easy
 	int EasyBot::chooseCol(Board& board){
-		srand(time(0));
-		int yv, y, amount = 0, score[7], max = 1, maxscore = 0;
-		char value, firstvalue;
-		for(int i = 0; i < 7; i++){
-			y = 0;
-			while((board.getChecker(i, y) == Checkers::none) && (y <= 5)){
-				y++;
-			};
-			if(y != 0){
-				y--;
-				switch(y){
+		int score, max = 0;
+		std::vector<int> maxIndices{};
+		Checkers checker;
+		for(int x = 0; x < Board::BOARD_SIZE.x; x++){
+			Coordinates coordinates = Coordinates{x, board.getNextEmpty(x)};
+			score = 0;
+			if(coordinates.y == -1)
+				continue;
+
+			switch(coordinates.y){
 					case 1:
-						amount += 2;
+						score += 2;
 						break;
 					case 2:
-						amount += 6;
+						score += 6;
 						break;
 					case 3:
-						amount += 8;
+						score += 8;
 						break;
 					case 4:
-						amount += 4;
+						score += 4;
 						break;
 				}
-				if((i + 1 >= 0) && (i + 1 <= 6)){
-					value = board.getChecker(i + 1, y);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)){
-						amount += 10;
-						firstvalue = value;
-						if((i + 2 >= 0) && (i + 2 <= 6)){
-							value = board.getChecker(i + 2, y);
-							if(value == firstvalue){
-								amount += 20;
-								if((i + 3 >= 0) && (i + 3 <= 6)){
-									value = board.getChecker(i + 3, y);
-									if(value == firstvalue) amount += 40;
-								}
-							} 
-						}	
+
+			for(CheckDirection direction : {CheckDirection::check_Left, CheckDirection::check_Right, CheckDirection::check_Down, CheckDirection::check_DownLeft, CheckDirection::check_DownRight, CheckDirection::check_UpLeft, CheckDirection::check_UpRight}){
+				checker = board.tryGetChecker(coordinates, direction, 1);
+				if(checker != Checkers::none){
+					Coordinates movedCoordinates = Coordinates(coordinates).move(direction);
+					int length = board.countCheckersInLine(movedCoordinates, checker, direction);
+
+					switch (length){
+						default:
+							score += 40;
+							[[fallthrough]];
+						case 2: 
+							score += 20;
+							[[fallthrough]];
+						case 1:
+							score += 10;
 					}
-				}
-				if((i - 1 >= 0) && (i - 1 <= 6)){
-					value = board.getChecker(i - 1, y);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)){
-						amount += 10;
-						firstvalue = value;
-						if((i - 2 >= 0) && (i - 2 <= 6)){
-							value = board.getChecker(i - 2, y);
-							if(value == firstvalue){
-								amount += 20;
-								if((i - 3 >= 0) && (i - 3 <= 6)){
-									value = board.getChecker(i - 3, y);
-									if(value == firstvalue) amount += 40;
-								}
-							} 
-						}	
-					}
-				}
-				if((y + 1 >= 0) && (y + 1 <= 5)){
-					value = board.getChecker(i, y + 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)){
-						amount += 10;
-						firstvalue = value;
-						if((y + 2 >= 0) && (y + 2 <= 5)){
-							value = board.getChecker(i, y + 2);
-							if(value == firstvalue){
-								amount += 20;
-								if((y + 3 >= 0) && (y + 3 <= 5)){
-									value = board.getChecker(i, y + 3);
-									if(value == firstvalue) amount += 40;
-								}
-							} 
-						}	
-					}
-				}
-				if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
-					value = board.getChecker(i + 1, y + 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)){
-						amount += 10;
-						firstvalue = value;
-						if((i + 2 >= 0) && (i + 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
-							value = board.getChecker(i + 2, y + 2);
-							if(value == firstvalue){
-								amount += 20;
-								if((i + 3 >= 0) && (i + 3 <= 6) && (y + 3 >= 0) && (y + 3 <= 5)){
-									value = board.getChecker(i + 3, y + 3);
-									if(value == firstvalue) amount += 40;
-								}
-							} 
-						}	
-					}
-				}
-				if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
-					value = board.getChecker(i - 1, y - 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)){
-						amount += 10;
-						firstvalue = value;
-						if((i - 2 >= 0) && (i - 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
-							value = board.getChecker(i - 2, y - 2);
-							if(value == firstvalue){
-								amount += 20;
-								if((i - 3 >= 0) && (i - 3 <= 6) && (y - 3 >= 0) && (y - 3 <= 5)){
-									value = board.getChecker(i - 3, y - 3);
-									if(value == firstvalue) amount += 40;
-								}
-							} 
-						}	
-					}
-				}
-				if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
-					value = board.getChecker(i + 1, y - 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)){
-						amount += 10;
-						firstvalue = value;
-						if((i + 2 >= 0) && (i + 2 <= 6) && (y - 2 >= 0) && (y - 2 <= 5)){
-							value = board.getChecker(i + 2, y - 2);
-							if(value == firstvalue){
-								amount += 20;
-								if((i + 3 >= 0) && (i + 3 <= 6) && (y - 3 >= 0) && (y - 3 <= 5)){
-									value = board.getChecker(i + 3, y - 3);
-									if(value == firstvalue) amount += 40;
-								}
-							} 
-						}	
-					}
-				}
-				if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
-					value = board.getChecker(i - 1, y + 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)){
-						amount += 10;
-						firstvalue = value;
-						if((i - 2 >= 0) && (i - 2 <= 6) && (y + 2 >= 0) && (y + 2 <= 5)){
-							value = board.getChecker(i - 2, y + 2);
-							if(value == firstvalue){
-								amount += 20;
-								if((i - 3 >= 0) && (i - 3 <= 6) && (y + 3 >= 0) && (y + 3 <= 5)){
-									value = board.getChecker(i - 3, y + 3);
-									if(value == firstvalue) amount += 40;
-								}
-							} 
-						}	
-					}
-				}
-				amount++;
-				score[i] = amount;
-				if(amount > max) max = amount;
-				amount = 0;
-			}else{
-				score[i] = 0;
-			}
-		}
-		for(int i = 0; i < 7; i++){
-			amount = score[i];
-			if(amount == max) maxscore++;
-		}
-		if(maxscore > 1){
-			int drawscoreamount = 0;
-			std::vector<int> drawscore;
-			drawscore.resize(maxscore);
-			for(int i = 0; i < 7; i++){
-				amount = score[i];
-				if(amount == max){
-					drawscore[drawscoreamount] = i;
-					drawscoreamount++;
+
 				}
 			}
-			int losamount = (rand() % drawscoreamount);
-			yv = drawscore[losamount];
-		}else{
-			for(int i = 0; i < 7; i++){
-				amount = score[i];
-				if(amount == max) yv = i;
+			if(score == max){
+				maxIndices.push_back(x);
+			}else if(score > max){
+				maxIndices.clear();
+				max = score;
+				maxIndices.push_back(x);
 			}
 		}
-		return yv;
+		srand(time(NULL));
+		return maxIndices.at(rand() % maxIndices.size());
 	}
 	std::string EasyBot::getDifficultyName(){
 		return std::string{"Easy"};
@@ -258,12 +129,12 @@ namespace c4game{
 		bool blockright, blockleft;
 		for(int i = 0; i < 7; i++){
 			y = 0;
-			while((board.getChecker(i, y) == Checkers::none) && (y <= 5)){
+			while((board.getChecker(Coordinates{i, y}) == Checkers::none) && (y <= 5)){
 				y++;
 			};
 			if(y != 0){
 				y--;
-				// height
+				// BOARD_SIZE.y
 				switch(y){
 					case 0:
 						amount += 1;
@@ -290,24 +161,24 @@ namespace c4game{
 				x = i + (lengthright + 1);
 				if((x >= 0) && (x <= 6)){
 					blockright = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6)) blockright = true;
 				}
 				x = i - (lengthleft + 1);
 				if((x >= 0) && (x <= 6)){
 					blockleft = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6)) blockleft = true;
 				}
@@ -331,24 +202,24 @@ namespace c4game{
 				x = i + (lengthright + 1);
 				if((x >= 0) && (x <= 6)){
 					blockright = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player2Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6)) blockright = true;
 				}
 				x = i - (lengthleft + 1);
 				if((x >= 0) && (x <= 6)){
 					blockleft = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player2Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6)) blockleft = true;
 				}
@@ -369,12 +240,12 @@ namespace c4game{
 				lengthright = 0;
 				ty = y + (lengthright + 1);
 				if((ty >= 0) && (ty <= 5)){
-					value = board.getChecker(i, ty);
+					value = board.getChecker(Coordinates{i, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						ty = y + (lengthright + 1);
 						if((ty < 0) || (ty > 5)) break;
-						value = board.getChecker(i, ty);
+						value = board.getChecker(Coordinates{i, ty});
 					}
 				}
 				ty = y - (lengthleft + 1);
@@ -398,12 +269,12 @@ namespace c4game{
 				lengthright = 0;
 				ty = y + (lengthright + 1);
 				if((ty >= 0) && (ty <= 5)){
-					value = board.getChecker(i, ty);
+					value = board.getChecker(Coordinates{i, ty});
 					while(value == Checkers::Player2Checker){
 						lengthright++;
 						ty = y + (lengthright + 1);
 						if((ty < 0) || (ty > 5)) break;
-						value = board.getChecker(i, ty);
+						value = board.getChecker(Coordinates{i, ty});
 					}
 				}
 				ty = y - (lengthleft + 1);
@@ -433,13 +304,13 @@ namespace c4game{
 				ty = y + (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y + (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -447,13 +318,13 @@ namespace c4game{
 				ty = y - (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y - (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -478,13 +349,13 @@ namespace c4game{
 				ty = y + (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player2Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y + (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -492,13 +363,13 @@ namespace c4game{
 				ty = y - (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player2Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y - (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -523,13 +394,13 @@ namespace c4game{
 				ty = y - (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y - (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -537,13 +408,13 @@ namespace c4game{
 				ty = y + (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y + (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -568,13 +439,13 @@ namespace c4game{
 				ty = y - (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y - (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -582,13 +453,13 @@ namespace c4game{
 				ty = y + (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y + (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -650,12 +521,12 @@ namespace c4game{
 		bool blockright, blockleft;
 		for(int i = 0; i < 7; i++){
 			y = 0;
-			while((board.getChecker(i, y) == Checkers::none) && (y <= 5)){
+			while((board.getChecker(Coordinates{i, y}) == Checkers::none) && (y <= 5)){
 				y++;
 			};
 			if(y != 0){
 				y--;
-				// height
+				// BOARD_SIZE.y
 				switch(y){
 					case 0:
 						amount += 1;
@@ -682,24 +553,24 @@ namespace c4game{
 				x = i + (lengthright + 1);
 				if((x >= 0) && (x <= 6)){
 					blockright = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6)) blockright = true;
 				}
 				x = i - (lengthleft + 1);
 				if((x >= 0) && (x <= 6)){
 					blockleft = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6)) blockleft = true;
 				}
@@ -723,24 +594,24 @@ namespace c4game{
 				x = i + (lengthright + 1);
 				if((x >= 0) && (x <= 6)){
 					blockright = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player2Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6)) blockright = true;
 				}
 				x = i - (lengthleft + 1);
 				if((x >= 0) && (x <= 6)){
 					blockleft = false;
-					value = board.getChecker(x, y);
+					value = board.getChecker(Coordinates{x, y});
 					while(value == Checkers::Player2Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6)) blockleft = true;
 				}
@@ -761,12 +632,12 @@ namespace c4game{
 				lengthright = 0;
 				ty = y + (lengthright + 1);
 				if((ty >= 0) && (ty <= 5)){
-					value = board.getChecker(i, ty);
+					value = board.getChecker(Coordinates{i, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						ty = y + (lengthright + 1);
 						if((ty < 0) || (ty > 5)) break;
-						value = board.getChecker(i, ty);
+						value = board.getChecker(Coordinates{i, ty});
 					}
 				}
 				ty = y - (lengthleft + 1);
@@ -790,12 +661,12 @@ namespace c4game{
 				lengthright = 0;
 				ty = y + (lengthright + 1);
 				if((ty >= 0) && (ty <= 5)){
-					value = board.getChecker(i, ty);
+					value = board.getChecker(Coordinates{i, ty});
 					while(value == Checkers::Player2Checker){
 						lengthright++;
 						ty = y + (lengthright + 1);
 						if((ty < 0) || (ty > 5)) break;
-						value = board.getChecker(i, ty);
+						value = board.getChecker(Coordinates{i, ty});
 					}
 				}
 				ty = y - (lengthleft + 1);
@@ -825,13 +696,13 @@ namespace c4game{
 				ty = y + (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y + (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -839,13 +710,13 @@ namespace c4game{
 				ty = y - (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y - (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -870,13 +741,13 @@ namespace c4game{
 				ty = y + (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player2Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y + (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -884,13 +755,13 @@ namespace c4game{
 				ty = y - (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player2Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y - (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -915,13 +786,13 @@ namespace c4game{
 				ty = y - (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y - (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -929,13 +800,13 @@ namespace c4game{
 				ty = y + (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y + (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -960,13 +831,13 @@ namespace c4game{
 				ty = y - (lengthright + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockright = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthright++;
 						x = i + (lengthright + 1);
 						ty = y - (lengthright + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
 				}
@@ -974,13 +845,13 @@ namespace c4game{
 				ty = y + (lengthleft + 1);
 				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
 					blockleft = false;
-					value = board.getChecker(x, ty);
+					value = board.getChecker(Coordinates{x, ty});
 					while(value == Checkers::Player1Checker){
 						lengthleft++;
 						x = i - (lengthleft + 1);
 						ty = y + (lengthleft + 1);
 						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 					}
 					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
 				}
@@ -1004,22 +875,22 @@ namespace c4game{
 					lengthright = 0;
 					x = i + (lengthright + 1);
 					if((x >= 0) && (x <= 6)){
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 						while(value == Checkers::Player2Checker){
 							lengthright++;
 							x = i + (lengthright + 1);
 							if((x < 0) || (x > 6)) break;
-							value = board.getChecker(x, y);
+							value = board.getChecker(Coordinates{x, y});
 						}
 					}
 					x = i - (lengthleft + 1);
 					if((x >= 0) && (x <= 6)){
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 						while(value == Checkers::Player2Checker){
 							lengthleft++;
 							x = i - (lengthleft + 1);
 							if((x < 0) || (x > 6)) break;
-							value = board.getChecker(x, y);
+							value = board.getChecker(Coordinates{x, y});
 						}
 					}
 					sumlength = lengthleft + lengthright;
@@ -1031,25 +902,25 @@ namespace c4game{
 					x = i + (lengthright + 1);
 					ty = y + (lengthright + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player2Checker){
 							lengthright++;
 							x = i + (lengthright + 1);
 							ty = y + (lengthright + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					x = i - (lengthleft + 1);
 					ty = y - (lengthleft + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player2Checker){
 							lengthleft++;
 							x = i - (lengthleft + 1);
 							ty = y - (lengthleft + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					sumlength = lengthleft + lengthright;
@@ -1061,25 +932,25 @@ namespace c4game{
 					x = i + (lengthright + 1);
 					ty = y - (lengthright + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player2Checker){
 							lengthright++;
 							x = i + (lengthright + 1);
 							ty = y - (lengthright + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					x = i - (lengthleft + 1);
 					ty = y + (lengthleft + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player2Checker){
 							lengthleft++;
 							x = i - (lengthleft + 1);
 							ty = y + (lengthleft + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					sumlength = lengthleft + lengthright;
@@ -1090,22 +961,22 @@ namespace c4game{
 					lengthright = 0;
 					x = i + (lengthright + 1);
 					if((x >= 0) && (x <= 6)){
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 						while(value == Checkers::Player1Checker){
 							lengthright++;
 							x = i + (lengthright + 1);
 							if((x < 0) || (x > 6)) break;
-							value = board.getChecker(x, y);
+							value = board.getChecker(Coordinates{x, y});
 						}
 					}
 					x = i - (lengthleft + 1);
 					if((x >= 0) && (x <= 6)){
-						value = board.getChecker(x, y);
+						value = board.getChecker(Coordinates{x, y});
 						while(value == Checkers::Player1Checker){
 							lengthleft++;
 							x = i - (lengthleft + 1);
 							if((x < 0) || (x > 6)) break;
-							value = board.getChecker(x, y);
+							value = board.getChecker(Coordinates{x, y});
 						}
 					}
 					sumlength = lengthleft + lengthright;
@@ -1117,25 +988,25 @@ namespace c4game{
 					x = i + (lengthright + 1);
 					ty = y + (lengthright + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player1Checker){
 							lengthright++;
 							x = i + (lengthright + 1);
 							ty = y + (lengthright + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					x = i - (lengthleft + 1);
 					ty = y - (lengthleft + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player1Checker){
 							lengthleft++;
 							x = i - (lengthleft + 1);
 							ty = y - (lengthleft + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					sumlength = lengthleft + lengthright;
@@ -1147,25 +1018,25 @@ namespace c4game{
 					x = i + (lengthright + 1);
 					ty = y - (lengthright + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player1Checker){
 							lengthright++;
 							x = i + (lengthright + 1);
 							ty = y - (lengthright + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					x = i - (lengthleft + 1);
 					ty = y + (lengthleft + 1);
 					if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-						value = board.getChecker(x, ty);
+						value = board.getChecker(Coordinates{x, ty});
 						while(value == Checkers::Player1Checker){
 							lengthleft++;
 							x = i - (lengthleft + 1);
 							ty = y + (lengthleft + 1);
 							if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-							value = board.getChecker(x, ty);
+							value = board.getChecker(Coordinates{x, ty});
 						}
 					}
 					sumlength = lengthleft + lengthright;
