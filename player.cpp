@@ -19,7 +19,7 @@ namespace c4game{
 		}
 	}
 	bool inputCondition(Keys key, const Board& board){
-		return (board.getChecker(static_cast<int>(key) - 49, 0) == Checkers::none);
+		return (board.getNextEmpty(static_cast<int>(key) - 49) != -1);
 	}
 	//player
 	int Player::chooseCol(Board& board){
@@ -38,76 +38,33 @@ namespace c4game{
 	}
 	//very easy
 	int VeryEasyBot::chooseCol(Board& board){
-		srand(time(0));
-		int yv, y, amount = 0, score[7], max = 1, maxscore = 0;
-		char value;
-		for(int i = 0; i < 7; i++){
-			y = 0;
-			while((board.getChecker(i, y) == Checkers::none) && (y <= 5)){
-				y++;
-			};
-			if(y != 0){
-				y--;
-				if((i + 1 >= 0) && (i + 1 <= 6)){
-					value = board.getChecker(i + 1, y);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)) amount++;
-				}
-				if((i - 1 >= 0) && (i - 1 <= 6)){
-					value = board.getChecker(i - 1, y);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)) amount++;
-				}
-				if((y + 1 >= 0) && (y + 1 <= 5)){
-					value = board.getChecker(i, y + 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)) amount++;
-				}
-				if((i + 1 >= 0) && (i + 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
-					value = board.getChecker(i + 1, y + 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)) amount++;
-				}
-				if((i - 1 >= 0) && (i - 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
-					value = board.getChecker(i - 1, y - 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)) amount++;
-				}
-				if((i + 1 >= 0) && (i + 1 <= 6) && (y - 1 >= 0) && (y - 1 <= 5)){
-					value = board.getChecker(i + 1, y - 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)) amount++;
-				}
-				if((i - 1 >= 0) && (i - 1 <= 6) && (y + 1 >= 0) && (y + 1 <= 5)){
-					value = board.getChecker(i - 1, y + 1);
-					if((value == Checkers::Player1Checker) || (value == Checkers::Player2Checker)) amount++;
-				}
-				amount++;
-				score[i] = amount;
-				if(amount > max) max = amount;
-				amount = 0;
+		int y, score, max = 0;
+		std::vector<int> maxIndices{};
+		for(int x = 0; x < Board::WIDTH; x++){
+			y = board.getNextEmpty(x);
+			score = 0;
+			if(y != -1){
+				if(board.tryGetChecker(x, y, CheckDirection::check_Left, 1) != Checkers::none) score++;
+				if(board.tryGetChecker(x, y, CheckDirection::check_Right, 1) != Checkers::none) score++;
+				if(board.tryGetChecker(x, y, CheckDirection::check_Down, 1) != Checkers::none) score++;
+				if(board.tryGetChecker(x, y, CheckDirection::check_DownLeft, 1) != Checkers::none) score++;
+				if(board.tryGetChecker(x, y, CheckDirection::check_DownRight, 1) != Checkers::none) score++;
+				if(board.tryGetChecker(x, y, CheckDirection::check_UpLeft, 1) != Checkers::none) score++;
+				if(board.tryGetChecker(x, y, CheckDirection::check_UpRight, 1) != Checkers::none) score++;
 			}else{
-				score[i] = 0;
+				continue;
+			}
+			if(score == max){
+				maxIndices.push_back(x);
+			}else if(score > max){
+				maxIndices.clear();
+				max = score;
+				maxIndices.push_back(x);
 			}
 		}
-		for(int i = 0; i < 7; i++){
-			amount = score[i];
-			if(amount == max) maxscore++;
-		}
-		if(maxscore > 1){
-			int drawscoreamount = 0;
-			std::vector<int> drawscore;
-			drawscore.resize(maxscore);
-			for(int i = 0; i < 7; i++){
-				amount = score[i];
-				if(amount == max){
-					drawscore[drawscoreamount] = i;
-					drawscoreamount++;
-				}
-			}
-			int losamount = (rand() % drawscoreamount);
-			yv = drawscore[losamount];
-		}else{
-			for(int i = 0; i < 7; i++){
-				amount = score[i];
-				if(amount == max) yv = i;
-			}
-		}
-		return yv;
+		srand(time(NULL));
+		int val = maxIndices.at(rand() % maxIndices.size());
+		return val;
 	}
 	std::string VeryEasyBot::getDifficultyName(){
 		return std::string{"Very Easy"};
