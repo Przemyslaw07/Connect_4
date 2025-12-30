@@ -5,7 +5,7 @@ namespace c4game{
         players.resize(2);
     }
     void Connect4App::run(){
-        std::vector simulationWaitKeys{key_Space};
+        std::vector simulationWaitKeys{Keys::key_Space};
         std::string simulationWaitString("Press space to see next move");
         setSettings();
         while (appStatus == AppStatus::open){
@@ -44,12 +44,12 @@ namespace c4game{
 
         std::string message = "Do you want to play next game?";
 		std::vector<KeysOption> option;
-		option.push_back(KeysOption{std::vector<Keys>{key_Enter}, std::string("Yes")});
-		option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("No, exit")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_Enter}, std::string("Yes")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_Esc}, std::string("No, exit")});
 
         Keys selectedKey = InputController::getKeyOption(option, &message, false);
-		if(selectedKey == key_Esc) appStatus = AppStatus::close;
-        if(selectedKey == key_Enter) nextGame();
+		if(selectedKey == Keys::key_Esc) appStatus = AppStatus::close;
+        if(selectedKey == Keys::key_Enter) nextGame();
     }
     void Connect4App::nextGame(){
         board.clear();
@@ -58,11 +58,11 @@ namespace c4game{
     void Connect4App::changeSettings(){
         std::string message = "Do you want to change settings?";
 		std::vector<KeysOption> option;
-		option.push_back(KeysOption{std::vector<Keys>{key_Enter}, std::string("Yes")});
-		option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("No")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_Enter}, std::string("Yes")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_Esc}, std::string("No")});
 
         Keys selectedKey = InputController::getKeyOption(option, &message, true);
-        if(selectedKey == key_Enter) setSettings();
+        if(selectedKey == Keys::key_Enter) setSettings();
     }
     void Connect4App::setSettings(){
         std::string message;
@@ -70,13 +70,13 @@ namespace c4game{
         Keys selectedKey;
         //set Game Type
         message = "Do you want to play in single player or multiplayer mode?";
-		option.push_back(KeysOption{std::vector<Keys>{key_1}, std::string("Single player")});
-		option.push_back(KeysOption{std::vector<Keys>{key_2}, std::string("Multiplayer")});
-		option.push_back(KeysOption{std::vector<Keys>{key_3}, std::string("Simulation")});
-		option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("Exit")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_1}, std::string("Single player")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_2}, std::string("Multiplayer")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_3}, std::string("Simulation")});
+		option.push_back(KeysOption{std::vector<Keys>{Keys::key_Esc}, std::string("Exit")});
 
         selectedKey = InputController::getKeyOption(option, &message, true);
-		if(selectedKey == key_Esc){
+		if(selectedKey == Keys::key_Esc){
             appStatus = AppStatus::close;
             return;
         }
@@ -86,9 +86,9 @@ namespace c4game{
             case GameTypes::singlePlayer:
                 message = "Which level of difficulty do you choose?";
                 option.clear();
-                option.push_back(KeysOption{std::vector<Keys>{key_1}, std::string("Very Easy")});
-                option.push_back(KeysOption{std::vector<Keys>{key_2}, std::string("Easy")});
-                option.push_back(KeysOption{std::vector<Keys>{key_3}, std::string("Medium")});
+                option.push_back(KeysOption{std::vector<Keys>{Keys::key_1}, std::string("Very Easy")});
+                option.push_back(KeysOption{std::vector<Keys>{Keys::key_2}, std::string("Easy")});
+                option.push_back(KeysOption{std::vector<Keys>{Keys::key_3}, std::string("Medium")});
 
                 selectedKey = InputController::getKeyOption(option, &message, true);
 
@@ -101,9 +101,9 @@ namespace c4game{
                 break;
             case GameTypes::simulation:
                 option.clear();
-                option.push_back(KeysOption{std::vector<Keys>{key_1}, std::string("Very Easy")});
-                option.push_back(KeysOption{std::vector<Keys>{key_2}, std::string("Easy")});
-                option.push_back(KeysOption{std::vector<Keys>{key_3}, std::string("Medium")});
+                option.push_back(KeysOption{std::vector<Keys>{Keys::key_1}, std::string("Very Easy")});
+                option.push_back(KeysOption{std::vector<Keys>{Keys::key_2}, std::string("Easy")});
+                option.push_back(KeysOption{std::vector<Keys>{Keys::key_3}, std::string("Medium")});
 
                 
                 message = "Select the difficulty level of the red bot";
@@ -120,11 +120,11 @@ namespace c4game{
         if(gameType == GameTypes::simulation) message += "\nDifficulty level of the red bot: " + players.at(0)->getDifficultyName() + "\nDifficulty level of the yellow bot: " + players.at(1)->getDifficultyName();
         message += "\nDo you confirm the settings?";
         option.clear();
-        option.push_back(KeysOption{std::vector<Keys>{key_Enter}, std::string("Yes")});
-        option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("No, return")});
+        option.push_back(KeysOption{std::vector<Keys>{Keys::key_Enter}, std::string("Yes")});
+        option.push_back(KeysOption{std::vector<Keys>{Keys::key_Esc}, std::string("No, return")});
 
         selectedKey = InputController::getKeyOption(option, &message, true);
-        if(selectedKey == key_Esc)
+        if(selectedKey == Keys::key_Esc)
             setSettings();
     }
 }// namespace c4game

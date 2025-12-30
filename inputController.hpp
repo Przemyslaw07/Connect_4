@@ -22,7 +22,7 @@
 #define DEFINE_KEYS_AMOUNT 13
 
 namespace c4game{
-    enum Keys{
+    enum struct Keys{
         key_0 = 48,
         key_1 = 49, 
         key_2 = 50,

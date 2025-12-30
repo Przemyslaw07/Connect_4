@@ -91,31 +91,31 @@ namespace c4game{
     }
     bool InputController::isKeyDefine(Keys key){
         switch (key){
-            case key_0:
-            case key_1:
-            case key_2:
-            case key_3:
-            case key_4:
-            case key_5:
-            case key_6:
-            case key_7:
-            case key_8:
-            case key_9:
-            case key_Enter:
-            case key_Esc:
-            case key_Space:
+            case Keys::key_0:
+            case Keys::key_1:
+            case Keys::key_2:
+            case Keys::key_3:
+            case Keys::key_4:
+            case Keys::key_5:
+            case Keys::key_6:
+            case Keys::key_7:
+            case Keys::key_8:
+            case Keys::key_9:
+            case Keys::key_Enter:
+            case Keys::key_Esc:
+            case Keys::key_Space:
                 return true;
         }
         return false;
     }
     std::string InputController::getKeyString(Keys key){
-        if(key >= key_0 && key <= key_9)
+        if(key >= Keys::key_0 && key <= Keys::key_9)
             return std::string("[" + std::string(1, static_cast<char>(key)) + "]");
-        if(key == key_Enter)
+        if(key == Keys::key_Enter)
             return std::string("[Enter]");
-        if(key == key_Esc)
+        if(key == Keys::key_Esc)
             return std::string("[Esc]");
-        if(key == key_Space)
+        if(key == Keys::key_Space)
             return std::string("[Space]");
         return std::string();
     }

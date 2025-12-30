@@ -24,11 +24,13 @@ namespace c4game{
 			return (board.getNextEmpty(static_cast<int>(key) - 49) != -1);
 		};
 		std::vector<KeysOptionWithCondition> option;
-		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_1, key_2, key_3, key_4, key_5, key_6, key_7}, std::string("Select column"), condition, &errorMessage});
-		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_Esc}, std::string("Exit game"), nullptr, nullptr});
+		option.push_back(KeysOptionWithCondition{
+			std::vector<Keys>{Keys::key_1, Keys::key_2, Keys::key_3, Keys::key_4, Keys::key_5, Keys::key_6, Keys::key_7},
+			std::string("Select column"), condition, &errorMessage});
+		option.push_back(KeysOptionWithCondition{std::vector<Keys>{Keys::key_Esc}, std::string("Exit game"), nullptr, nullptr});
 
 		Keys selectedKey = InputController::getKeyOptionWithCondition(option, &message, false);
-		if(selectedKey == key_Esc) return 8;
+		if(selectedKey == Keys::key_Esc) return 8;
 		return static_cast<int>(selectedKey) - 49;
 	}
 	std::string Player::getDifficultyName(){
