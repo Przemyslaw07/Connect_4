@@ -2,13 +2,13 @@
 
 namespace c4game{
 	Coordinates& Coordinates::move(CheckDirection direction, int offset){
-		if(direction == check_Up || direction == check_UpLeft || direction == check_UpRight)
+		if(direction == CheckDirection::check_Up || direction == CheckDirection::check_UpLeft || direction == CheckDirection::check_UpRight)
 			y -= offset;
-		if(direction == check_Down || direction == check_DownLeft || direction == check_DownRight)
+		if(direction == CheckDirection::check_Down || direction == CheckDirection::check_DownLeft || direction == CheckDirection::check_DownRight)
 			y += offset;
-		if (direction == check_Left || direction == check_DownLeft || direction == check_UpLeft)
+		if (direction == CheckDirection::check_Left || direction == CheckDirection::check_DownLeft || direction == CheckDirection::check_UpLeft)
 			x -= offset;
-		if(direction == check_Right || direction == check_DownRight || direction == check_UpRight)
+		if(direction == CheckDirection::check_Right || direction == CheckDirection::check_DownRight || direction == CheckDirection::check_UpRight)
 			x += offset;
 		return *this;
 	}
@@ -33,36 +33,36 @@ namespace c4game{
 			#endif
 		}
 		for(int i = 0; i < 44; i++)
-			boardString += "\x1B[44m "; //blue
-		boardString += "\n\x1B[44m ";
+			boardString += setBGColor(BOARD_BGCOLOR) + " ";
+		boardString += "\n ";
 		for(int i = 0; i < 7; i++)
-			boardString += "\x1B[44m \x1B[47;30mCol" + std::string(1, static_cast<char>(i + 49)) + "\x1B[44m ";
-		boardString += "\x1B[44m \n";
+			boardString += " " + setBGColor(BGColors::bright_white) + setTextColor(TextColors::black) + "Col" + std::to_string(i + 1) + setBGColor(BOARD_BGCOLOR) + " ";
+		boardString += " \n";
 		for(int ty = 0; ty < 6; ty++){
 			for(int i2 = 0; i2 < 44; i2++)
-				boardString += "\x1B[44m "; //blue
+				boardString += " ";
 			boardString += "\n";
 			for(int i1 = 0; i1 < 2; i1++){
-				boardString += "\x1B[44m "; //blue
+				boardString += " ";
 				for(int tx = 0; tx < 7; tx++){
-					boardString += "\x1B[44m "; //blue
+					boardString += " ";
 					if(board[tx][ty] == Checkers::Player1Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += "\x1B[41m "; //red
+							boardString += setBGColor(BGColors::red) + " ";
 					else if(board[tx][ty] == Checkers::Player2Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += "\x1B[43m "; //yellow
+							boardString += setBGColor(BGColors::yellow) + " ";
 					else
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += "\x1B[0m ";
-					boardString += "\x1B[44m "; //blue
+							boardString += setBGColor(BGColors::none) + " ";
+					boardString += setBGColor(BOARD_BGCOLOR) + " ";
 				}
-				boardString += "\x1B[44m \n"; //blue
+				boardString += " \n";
 			}
 		}
 		for(int i2 = 0; i2 < 44; i2++)
-			boardString += "\x1B[44m "; //blue
-		boardString += "\x1B[0m\n\n";
+			boardString += " ";
+		boardString += resetTerminalColors() + "\n\n";
 		#ifdef _WIN32
 			system("color");
 		#endif
@@ -127,10 +127,10 @@ namespace c4game{
 		return false;
 	}
 	BoardInfo Board::checkBoard(Checkers checker, Coordinates coordinates){
-		if(countCheckersInLine(coordinates, checker, check_Right) + countCheckersInLine(coordinates, checker, check_Left, false) >= 4
-		|| countCheckersInLine(coordinates, checker, check_Down) >= 4
-		|| countCheckersInLine(coordinates, checker, check_DownLeft) + countCheckersInLine(coordinates, checker, check_UpRight, false) >= 4
-		|| countCheckersInLine(coordinates, checker, check_DownRight) + countCheckersInLine(coordinates, checker, check_UpLeft, false) >= 4){
+		if(countCheckersInLine(coordinates, checker, CheckDirection::check_Right) + countCheckersInLine(coordinates, checker, CheckDirection::check_Left, false) >= 4
+		|| countCheckersInLine(coordinates, checker, CheckDirection::check_Down) >= 4
+		|| countCheckersInLine(coordinates, checker, CheckDirection::check_DownLeft) + countCheckersInLine(coordinates, checker, CheckDirection::check_UpRight, false) >= 4
+		|| countCheckersInLine(coordinates, checker, CheckDirection::check_DownRight) + countCheckersInLine(coordinates, checker, CheckDirection::check_UpLeft, false) >= 4){
 			status = BoardInfo::gameOver_Win;
 			return BoardInfo::gameOver_Win;
 		}

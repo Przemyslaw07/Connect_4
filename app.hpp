@@ -10,11 +10,11 @@
 #include <iostream>
 
 namespace c4game{
-    enum AppStatus{
+    enum struct AppStatus{
         close = 0,
         open = 1
     };
-	enum GameTypes{
+	enum struct GameTypes{
 		singlePlayer = 0,
 		multiPlayer = 1,
 		simulation = 2

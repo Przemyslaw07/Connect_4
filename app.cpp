@@ -16,7 +16,7 @@ namespace c4game{
                 endGameMessage();
                 continue;
             }
-            if(gameType == simulation)
+            if(gameType == GameTypes::simulation)
                 InputController::getKey(&simulationWaitKeys, &simulationWaitString, false);
             currentPlayer = (currentPlayer + 1) & 1;
         }
