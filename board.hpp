@@ -50,6 +50,7 @@ namespace c4game{
         bright_cyan = 96,
         bright_white = 97
     };
+    std::string getColorName(TextColors color);
     inline std::string setTextColor(TextColors color){
         return std::string("\x1B[" + std::to_string(static_cast<int>(color)) + "m");
     }
@@ -72,6 +73,7 @@ namespace c4game{
         bright_cyan = 106,
         bright_white = 107
     };
+    std::string getColorName(BGColors color);
     inline std::string setBGColor(BGColors color){
         return std::string("\x1B[" + std::to_string(static_cast<int>(color)) + "m");
     }

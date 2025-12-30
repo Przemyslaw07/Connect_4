@@ -1,6 +1,86 @@
 #include "board.hpp"
 
 namespace c4game{
+	std::string getColorName(TextColors color){
+		switch (color){
+			case TextColors::none:
+				return std::string("None");
+			case TextColors::black:
+				return std::string("Black");
+			case TextColors::red:
+				return std::string("Red");
+			case TextColors::green:
+				return std::string("Green");
+			case TextColors::yellow:
+				return std::string("Yellow");
+			case TextColors::blue:
+				return std::string("Blue");
+			case TextColors::magenta:
+				return std::string("Magenta");
+			case TextColors::cyan:
+				return std::string("Cyan");
+			case TextColors::white:
+				return std::string("White");
+			case TextColors::bright_black:
+				return std::string("Bright Black");
+			case TextColors::bright_red:
+				return std::string("Bright Red");
+			case TextColors::bright_green:
+				return std::string("Bright Green");
+			case TextColors::bright_yellow:
+				return std::string("Bright Yellow");
+			case TextColors::bright_blue:
+				return std::string("Bright Blue");
+			case TextColors::bright_magenta:
+				return std::string("Bright Magenta");
+			case TextColors::bright_cyan:
+				return std::string("Bright Cyan");
+			case TextColors::bright_white:
+				return std::string("Bright White");
+			default:
+				return std::string("");
+		}
+    }
+	std::string getColorName(BGColors color){
+		switch (color){
+			case BGColors::none:
+				return std::string("None");
+			case BGColors::black:
+				return std::string("Black");
+			case BGColors::red:
+				return std::string("Red");
+			case BGColors::green:
+				return std::string("Green");
+			case BGColors::yellow:
+				return std::string("Yellow");
+			case BGColors::blue:
+				return std::string("Blue");
+			case BGColors::magenta:
+				return std::string("Magenta");
+			case BGColors::cyan:
+				return std::string("Cyan");
+			case BGColors::white:
+				return std::string("White");
+			case BGColors::bright_black:
+				return std::string("Bright Black");
+			case BGColors::bright_red:
+				return std::string("Bright Red");
+			case BGColors::bright_green:
+				return std::string("Bright Green");
+			case BGColors::bright_yellow:
+				return std::string("Bright Yellow");
+			case BGColors::bright_blue:
+				return std::string("Bright Blue");
+			case BGColors::bright_magenta:
+				return std::string("Bright Magenta");
+			case BGColors::bright_cyan:
+				return std::string("Bright Cyan");
+			case BGColors::bright_white:
+				return std::string("Bright White");
+			default:
+				return std::string("");
+		}
+    }
 	Coordinates& Coordinates::move(CheckDirection direction, int offset){
 		if(direction == CheckDirection::check_Up || direction == CheckDirection::check_UpLeft || direction == CheckDirection::check_UpRight)
 			y -= offset;
@@ -22,6 +102,7 @@ namespace c4game{
 			}
 			columnEmptySpot[i] = BOARD_SIZE.y - 1;
 		}
+		status = BoardInfo::gameOn;
 	}
 	void Board::display(bool clearConsole){
 		std::string boardString{""};

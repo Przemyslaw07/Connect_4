@@ -1,41 +1,91 @@
 #include "app.hpp"
 
 namespace c4game{
-    Connect4App::Connect4App() : appStatus{AppStatus::open}, currentPlayer{0} {
+    AppSettings::~AppSettings(){
+        clear();
+    }
+    void AppSettings::setAppStatus(AppStatus appStatus){
+        if(this->appStatus)
+            delete this->appStatus;
+        this->appStatus = new AppStatus{appStatus};
+    }
+    void AppSettings::setGameType(GameTypes gameType){
+        if(this->gameType)
+            delete this->gameType;
+        this->gameType = new GameTypes{gameType};
+    }
+    bool AppSettings::areSettingsSet(){
+        if(appStatus && gameType)
+            return true;
+        return false;
+    }
+    bool AppSettings::isAppStatus(AppStatus appStatus){
+        if(!this->appStatus)
+            return false;
+        if(*this->appStatus != appStatus)
+            return false;
+        return true;
+    }
+    bool AppSettings::isGameTypes(GameTypes gameType){
+        if(!this->gameType)
+            return false;
+        if(*this->gameType != gameType)
+            return false;
+        return true;
+    }
+    void AppSettings::clear(){
+        if(appStatus){
+            delete appStatus;
+            appStatus = nullptr;
+        }
+        if(gameType){
+            delete gameType;
+            gameType = nullptr;
+        }
+    }
+    std::string getGameTypeName(GameTypes gameType){
+        switch(gameType){
+            case GameTypes::singlePlayer:
+                return std::string("SinglePlayer");
+            case GameTypes::multiPlayer:
+                return std::string("MultiPlayer");
+            case GameTypes::simulation:
+                return std::string("Simulation");
+            default:
+                return std::string("");
+        }          
+    }
+    Connect4App::Connect4App() : appSettings(), currentPlayer{0} {
         players.resize(2);
     }
     void Connect4App::run(){
-        std::vector simulationWaitKeys{key_Space};
-        std::string simulationWaitString("Press space to see next move");
-        setSettings();
-        while (appStatus == AppStatus::open){
-            board.display(true);
-            board.dropChecker(players.at(currentPlayer)->chooseCol(board), (currentPlayer == 0 ? Checkers::Player1Checker : Checkers::Player2Checker));
-            if(board.getStatus() != BoardInfo::gameOn){
+        appSettings.setAppStatus(AppStatus::open);
+        do{
+            while((!appSettings.areSettingsSet() || appSettings.isAppStatus(AppStatus::changeSettings)) && !appSettings.isAppStatus(AppStatus::close)){
+                setSettings();
+            }
+            while(board.getStatus() == BoardInfo::gameOn && !appSettings.isAppStatus(AppStatus::close)){
+                gameLoop();
+            }
+            if(!appSettings.isAppStatus(AppStatus::close)){
                 board.display(true);
                 endGameMessage();
-                continue;
             }
-            if(gameType == GameTypes::simulation)
-                InputController::getKey(&simulationWaitKeys, &simulationWaitString, false);
-            currentPlayer = (currentPlayer + 1) & 1;
-        }
+        }while(!appSettings.isAppStatus(AppStatus::close)); 
     }
-    std::string Connect4App::getGameTypeName(){
-        if(gameType == GameTypes::singlePlayer)
-            return std::string("SinglePlayer");
-        if(gameType == GameTypes::multiPlayer)
-            return std::string("MultiPlayer");
-        if(gameType == GameTypes::simulation)
-            return std::string("Simulation");
-        return std::string("");
+    void Connect4App::gameLoop(){
+        std::vector simulationWaitKeys{key_Space};
+        std::string simulationWaitString("Press space to see next move");
+        board.display(true);
+        board.dropChecker(players.at(currentPlayer)->chooseCol(board), (currentPlayer == 0 ? Checkers::Player1Checker : Checkers::Player2Checker));
+        if(appSettings.isGameTypes(GameTypes::simulation))
+            InputController::getKey(&simulationWaitKeys, &simulationWaitString, false);
+        currentPlayer = (currentPlayer + 1) & 1;
     }
     void Connect4App::endGameMessage(){
+        currentPlayer = (currentPlayer + 1) & 1;
         if(board.getStatus() == BoardInfo::gameOver_Win){
-            if(currentPlayer == 0)
-                std::cout << "Player 1 (Red) win" << std::endl;
-            else
-                std::cout << "Player 2 (Yellow) win" << std::endl;
+            std::cout << "Player "<<currentPlayer + 1<<" ("<<getColorName((currentPlayer==0?BGColors::red:BGColors::yellow))<<") win" << std::endl;
         }else if(board.getStatus() == BoardInfo::gameOver_Draw){
 	        std::cout << "Draw" << std::endl;
         }else{
@@ -48,7 +98,7 @@ namespace c4game{
 		option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("No, exit")});
 
         Keys selectedKey = InputController::getKeyOption(option, &message, false);
-		if(selectedKey == key_Esc) appStatus = AppStatus::close;
+		if(selectedKey == key_Esc) appSettings.setAppStatus(AppStatus::close);
         if(selectedKey == key_Enter) nextGame();
     }
     void Connect4App::nextGame(){
@@ -62,7 +112,7 @@ namespace c4game{
 		option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("No")});
 
         Keys selectedKey = InputController::getKeyOption(option, &message, true);
-        if(selectedKey == key_Enter) setSettings();
+        if(selectedKey == key_Enter) appSettings.setAppStatus(AppStatus::changeSettings);
     }
     void Connect4App::setSettings(){
         std::string message;
@@ -77,12 +127,12 @@ namespace c4game{
 
         selectedKey = InputController::getKeyOption(option, &message, true);
 		if(selectedKey == key_Esc){
-            appStatus = AppStatus::close;
+            appSettings.setAppStatus(AppStatus::close);
             return;
         }
-        gameType = static_cast<GameTypes>(static_cast<int>(selectedKey) - 49);
+        appSettings.setGameType(static_cast<GameTypes>(static_cast<int>(selectedKey) - 49));
         //set Difficulty
-        switch(gameType){
+        switch(appSettings.getGameType()){
             case GameTypes::singlePlayer:
                 message = "Which level of difficulty do you choose?";
                 option.clear();
@@ -115,16 +165,19 @@ namespace c4game{
                 players.at(1) = BasePlayer::createPlayer(static_cast<DifficultyLevel>(static_cast<int>(selectedKey) - 48));
         }
         //confirm setting
-        message = "Mode: " + getGameTypeName();
-        if(gameType == GameTypes::singlePlayer) message += "\nDifficulty: " + players.at(1)->getDifficultyName();
-        if(gameType == GameTypes::simulation) message += "\nDifficulty level of the red bot: " + players.at(0)->getDifficultyName() + "\nDifficulty level of the yellow bot: " + players.at(1)->getDifficultyName();
+        message = "Mode: " + getGameTypeName(appSettings.getGameType());
+        if(appSettings.isGameTypes(GameTypes::singlePlayer)) message += "\nDifficulty: " + players.at(1)->getDifficultyName();
+        if(appSettings.isGameTypes(GameTypes::simulation)) message += "\nDifficulty level of the red bot: " + players.at(0)->getDifficultyName() + "\nDifficulty level of the yellow bot: " + players.at(1)->getDifficultyName();
         message += "\nDo you confirm the settings?";
         option.clear();
         option.push_back(KeysOption{std::vector<Keys>{key_Enter}, std::string("Yes")});
         option.push_back(KeysOption{std::vector<Keys>{key_Esc}, std::string("No, return")});
 
         selectedKey = InputController::getKeyOption(option, &message, true);
-        if(selectedKey == key_Esc)
-            setSettings();
+        if(selectedKey == key_Esc){
+            appSettings.setAppStatus(AppStatus::changeSettings);
+            return;
+        }
+        appSettings.setAppStatus(AppStatus::open);
     }
 }// namespace c4game
