@@ -16,16 +16,16 @@ namespace c4game{
 				return nullptr;
 		}
 	}
-	bool inputCondition(Keys key, const Board& board){
-		return (board.getNextEmpty(static_cast<int>(key) - 49) != -1);
-	}
 	//player
 	int Player::chooseCol(Board& board){
 		std::string message = "Select column from 1 to 7 where you want to drop your checker";
 		std::string errorMessage = "Selected column is full, please select another";
+		std::function<bool(Keys)> condition = [&board](Keys key) -> bool {
+			return (board.getNextEmpty(static_cast<int>(key) - 49) != -1);
+		};
 		std::vector<KeysOptionWithCondition> option;
-		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_1, key_2, key_3, key_4, key_5, key_6, key_7}, std::string("Select column"), board, inputCondition, &errorMessage});
-		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_Esc}, std::string("Exit game"), board, nullptr, nullptr});
+		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_1, key_2, key_3, key_4, key_5, key_6, key_7}, std::string("Select column"), condition, &errorMessage});
+		option.push_back(KeysOptionWithCondition{std::vector<Keys>{key_Esc}, std::string("Exit game"), nullptr, nullptr});
 
 		Keys selectedKey = InputController::getKeyOptionWithCondition(option, &message, false);
 		if(selectedKey == key_Esc) return 8;

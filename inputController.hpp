@@ -1,7 +1,5 @@
 #pragma once
 
-#include "board.hpp"
-
 #include <string>
 #include <vector>
 #include <iostream>
@@ -19,6 +17,7 @@
 #include <concepts>
 #include <type_traits>
 #include <utility>
+#include <functional>
 
 #define DEFINE_KEYS_AMOUNT 13
 
@@ -45,8 +44,7 @@ namespace c4game{
     struct KeysOptionWithCondition{
         std::vector<Keys> keys;
         std::string message;
-        Board& board;
-        bool (*condition)(Keys key, const Board& board);
+        std::function<bool(Keys)> checkConditionFunction;
         std::string* falseConditionMessage;
     };
     class InputController{

@@ -76,9 +76,9 @@ namespace c4game{
             for(size_t i = 0; i < keysOptions.size(); i++){
                 for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++){
                     if(keysOptions.at(i).keys.at(j) == keyClicked){
-                        if(!keysOptions.at(i).condition)
+                        if(!keysOptions.at(i).checkConditionFunction)
                             return keysOptions.at(i).keys.at(j);
-                        if(keysOptions.at(i).condition(keyClicked, keysOptions.at(i).board))
+                        if(keysOptions.at(i).checkConditionFunction(keyClicked))
                             return keysOptions.at(i).keys.at(j);
                         if(!isMessage){
                             std::cout << *keysOptions.at(i).falseConditionMessage << std::endl;
