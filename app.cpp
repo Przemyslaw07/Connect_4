@@ -74,7 +74,7 @@ namespace c4game{
         }while(!appSettings.isAppStatus(AppStatus::close)); 
     }
     void Connect4App::gameLoop(){
-        std::vector simulationWaitKeys{key_Space};
+        std::vector simulationWaitKeys{Keys::key_Space};
         std::string simulationWaitString("Press space to see next move");
         board.display(true);
         board.dropChecker(players.at(currentPlayer)->chooseCol(board), (currentPlayer == 0 ? Checkers::Player1Checker : Checkers::Player2Checker));
