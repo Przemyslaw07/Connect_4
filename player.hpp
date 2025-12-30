@@ -45,7 +45,7 @@ namespace c4game{
     };
     /*
     EasyBot:
-    Checks the height and lines of the checkers around the spot and drops checker where the total points number is the highest.
+    Checks the height and length of checkers lines around the spot and drops checker where the total points number is the highest.
     Points:
         Height:
             1 <- +2
@@ -55,7 +55,7 @@ namespace c4game{
         Lines:
             1 <- +10
             2 <- +30
-            3+ <- +70
+            3 <- +70
     */
     class EasyBot : public BasePlayer{
         public:
@@ -64,6 +64,33 @@ namespace c4game{
     };
     /*
     MediumBot:
+    Checks the height and length of checkers lines around the spot, taking into account the line block, and drops the checker at the spot where the total number of points is the highest.
+    Points:
+        Height:
+            0 <- +1
+            1 <- +3
+            2 <- +8
+            3 <- +5
+            4 <- +3
+        Y axis:
+            Player1Checkers:
+                1 <- +10 (if at least 3 seats in the line are available)
+                2 <- +100 (if at least 2 seats in the line are available)
+                3 <- +3000
+            Player2Checkers:
+                1 <- +50 (if at least 3 seats in the line are available)
+                2 <- +100 (if at least 2 seats in the line are available)
+                3 <- +5000
+        Other axes:
+            Player1Checkers:
+                1 <- +10 (No line block)
+                2 <- +100 (Only 1 line block)
+                2 <- +2000 (No line block)
+                3 <- +3000
+            Player2Checkers:
+                2 <- +10 (Only 1 line block)
+                2 <- +50 (No line block)
+                3 <- +5000
     */
     class MediumBot : public BasePlayer{
         public:

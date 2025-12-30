@@ -103,7 +103,7 @@ namespace c4game{
 		int amount = 0;
 		while((coordinates.x <= (BOARD_SIZE.x - 1)) && (coordinates.x >= 0) && (coordinates.y <= (BOARD_SIZE.y - 1)) && (coordinates.y >= 0) && (checker == getChecker(coordinates))){
 			amount++;
-			coordinates.move(direction, 1);
+			coordinates.move(direction);
 		}
 		if(!countOrigin && amount > 0)
 			amount--;
@@ -120,6 +120,11 @@ namespace c4game{
 				return false;
 		}
 		return true;
+	}
+    bool Board::isInsideBoard(Coordinates coordinates) const{
+		if(coordinates.x >= 0 && coordinates.x < BOARD_SIZE.x && coordinates.y >= 0 && coordinates.y < BOARD_SIZE.y)
+			return true;
+		return false;
 	}
 	BoardInfo Board::checkBoard(Checkers checker, Coordinates coordinates){
 		if(countCheckersInLine(coordinates, checker, check_Right) + countCheckersInLine(coordinates, checker, check_Left, false) >= 4

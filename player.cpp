@@ -46,7 +46,7 @@ namespace c4game{
 			if(coordinates.y == -1)
 				continue;
 			for(CheckDirection direction : {CheckDirection::check_Left, CheckDirection::check_Right, CheckDirection::check_Down, CheckDirection::check_DownLeft, CheckDirection::check_DownRight, CheckDirection::check_UpLeft, CheckDirection::check_UpRight}){
-				if(board.tryGetChecker(coordinates, direction, 1) != Checkers::none) score++;
+				if(board.tryGetChecker(coordinates, direction, 1) != Checkers::none) score++; // score add
 			}
 			if(score == max){
 				maxIndices.push_back(x);
@@ -72,7 +72,7 @@ namespace c4game{
 			score = 0;
 			if(coordinates.y == -1)
 				continue;
-
+			// height check
 			switch(coordinates.y){
 					case 1:
 						score += 2;
@@ -87,13 +87,13 @@ namespace c4game{
 						score += 4;
 						break;
 				}
-
+			// end height check
+			// directions check
 			for(CheckDirection direction : {CheckDirection::check_Left, CheckDirection::check_Right, CheckDirection::check_Down, CheckDirection::check_DownLeft, CheckDirection::check_DownRight, CheckDirection::check_UpLeft, CheckDirection::check_UpRight}){
 				checker = board.tryGetChecker(coordinates, direction, 1);
 				if(checker != Checkers::none){
-					Coordinates movedCoordinates = Coordinates(coordinates).move(direction);
-					int length = board.countCheckersInLine(movedCoordinates, checker, direction);
-
+					int length = board.countCheckersInLine(Coordinates(coordinates).move(direction), checker, direction);
+					// score add
 					switch (length){
 						default:
 							score += 40;
@@ -104,9 +104,10 @@ namespace c4game{
 						case 1:
 							score += 10;
 					}
-
+					// end score add
 				}
 			}
+			// end directions check
 			if(score == max){
 				maxIndices.push_back(x);
 			}else if(score > max){
@@ -123,392 +124,175 @@ namespace c4game{
 	}
 	//medium
 	int MediumBot::chooseCol(Board& board){
-		int yv, y, ty, x, amount = 0, score[7], max = 1, maxscore = 0; 
-		int lengthleft, lengthright, sumlength;
-		char value;
-		bool blockright, blockleft;
-		for(int i = 0; i < 7; i++){
-			y = 0;
-			while((board.getChecker(Coordinates{i, y}) == Checkers::none) && (y <= 5)){
-				y++;
-			};
-			if(y != 0){
-				y--;
-				// BOARD_SIZE.y
-				switch(y){
-					case 0:
-						amount += 1;
-						break;
-					case 1:
-						amount += 3;
-						break;
-					case 2:
-						amount += 8;
-						break;
-					case 3:
-						amount += 5;
-						break;
-					case 4:
-						amount += 3;
-						break;
-				}
-				//start of x check
-				// defence
-				lengthleft = 0;
-				lengthright = 0;
-				blockright = true;
-				blockleft = true;
-				x = i + (lengthright + 1);
-				if((x >= 0) && (x <= 6)){
-					blockright = false;
-					value = board.getChecker(Coordinates{x, y});
-					while(value == Checkers::Player1Checker){
-						lengthright++;
-						x = i + (lengthright + 1);
-						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(Coordinates{x, y});
+		int score, max = 0, length[2];
+		Checkers checker[2];
+		std::vector<int> maxIndices{};
+		for(int x = 0; x < Board::BOARD_SIZE.x; x++){
+			Coordinates coordinates = Coordinates{x, board.getNextEmpty(x)};
+			score = 0;
+			if(coordinates.y == -1)
+				continue;
+			// height check
+			switch(coordinates.y){
+				case 0:
+					score += 1;
+					break;
+				case 1:
+					score += 3;
+					break;
+				case 2:
+					score += 8;
+					break;
+				case 3:
+					score += 5;
+					break;
+				case 4:
+					score += 3;
+					break;
+			}
+			// end height check
+			// y( | ) axis check
+			checker[0] = board.tryGetChecker(coordinates, CheckDirection::check_Down, 1);
+			if(checker[0] != Checkers::none){
+				length[0] = board.countCheckersInLine(Coordinates(coordinates).move(CheckDirection::check_Down), checker[0], CheckDirection::check_Down);
+				// score add
+				if(checker[0] == Checkers::Player1Checker){
+					switch (length[0]){
+						case 3:
+							score += 3000;
+							break;
+						case 2: 
+							if(coordinates.y > 0)
+								score += 100;
+							break;
+						case 1:
+							if(coordinates.y > 1)
+								score += 10;
+							break;
+						default: break;
 					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6)) blockright = true;
-				}
-				x = i - (lengthleft + 1);
-				if((x >= 0) && (x <= 6)){
-					blockleft = false;
-					value = board.getChecker(Coordinates{x, y});
-					while(value == Checkers::Player1Checker){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(Coordinates{x, y});
-					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6)) blockleft = true;
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3){
-					amount += 3000;
-				}else if(sumlength == 2){
-					if((blockright == false) && (blockleft == false)){
-						amount += 2000;
-					}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
-						amount += 100;
-					}
-				}else if(sumlength == 1){
-					if((blockright == false) && (blockleft == false)) amount += 10;
-				}
-				// attack
-				lengthleft = 0;
-				lengthright = 0;
-				blockright = true;
-				blockleft = true;
-				x = i + (lengthright + 1);
-				if((x >= 0) && (x <= 6)){
-					blockright = false;
-					value = board.getChecker(Coordinates{x, y});
-					while(value == Checkers::Player2Checker){
-						lengthright++;
-						x = i + (lengthright + 1);
-						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(Coordinates{x, y});
-					}
-					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6)) blockright = true;
-				}
-				x = i - (lengthleft + 1);
-				if((x >= 0) && (x <= 6)){
-					blockleft = false;
-					value = board.getChecker(Coordinates{x, y});
-					while(value == Checkers::Player2Checker){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						if((x < 0) || (x > 6)) break;
-						value = board.getChecker(Coordinates{x, y});
-					}
-					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6)) blockleft = true;
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3){
-					amount += 5000;
-				}else if(sumlength == 2){
-					if((blockright == false) && (blockleft == false)){
-						amount += 50;
-					}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
-						amount += 10;
+				}else if(checker[0] == Checkers::Player2Checker){
+					switch (length[0]){
+						case 3:
+							score += 5000;
+							break;
+						case 2: 
+							if(coordinates.y > 0)
+								score += 100;
+							break;
+						case 1:
+							if(coordinates.y > 1)
+								score += 50;
+							break;
+						default: break;
 					}
 				}
-				//end of x check
-				//start of y check
-				// defence
-				lengthleft = 0;
-				lengthright = 0;
-				ty = y + (lengthright + 1);
-				if((ty >= 0) && (ty <= 5)){
-					value = board.getChecker(Coordinates{i, ty});
-					while(value == Checkers::Player1Checker){
-						lengthright++;
-						ty = y + (lengthright + 1);
-						if((ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{i, ty});
+				// end score add
+			}
+			// end y( | ) axis check
+			// axes(x( - ), xy( / ), yx( \ )) check
+			bool block[2];
+			Coordinates movedCoordinates;
+			for (const CheckDirection (&axis)[2] : CHECK_AXES) { 
+				for(int i = 0; i < 2; i++){
+					checker[i] = board.tryGetChecker(coordinates, axis[i], 1);
+					length[i] = (checker[i] != Checkers::none?board.countCheckersInLine(Coordinates(coordinates).move(axis[i]), checker[i], axis[i]):0);
+					movedCoordinates = Coordinates(coordinates).move(axis[i], length[i] + 1);
+					block[i] = true;
+					if(board.isInsideBoard(movedCoordinates) && board.tryGetChecker(movedCoordinates) == Checkers::none)
+						block[i] = false;
+				}
+				// score add
+				if(checker[0] == checker[1]){
+					switch (checker[0]){
+						case Checkers::Player1Checker:
+							switch (length[0] + length[1]){
+								case 3:
+									score += 3000;
+									break;
+								case 2: 
+									if((!block[0]) && (!block[1]))
+										score += 2000;
+									else if((block[0] && (!block[1])) || ((!block[0]) && block[1]))
+										score += 100;
+									break;
+								case 1:
+									if((!block[0]) && (!block[1]))
+										score += 10;
+									break;
+								default: break;
+							}
+							break;
+						case Checkers::Player2Checker:
+							switch (length[0] + length[1]){
+								case 3:
+									score += 5000;
+									break;
+								case 2: 
+									if((!block[0]) && (!block[1]))
+										score += 50;
+									else if((block[0] && (!block[1])) || ((!block[0]) && block[1]))
+										score += 10;
+									break;
+								default: break;
+							}
+							break;
+						default:
+							break;
+					}
+				}else{
+					for(int i = 0; i < 2; i++){
+						switch (checker[i]){
+							case Checkers::Player1Checker:
+								switch (length[i]){
+									case 3:
+										score += 3000;
+										break;
+									case 2: 
+										if(!block[i])
+											score += 2000;
+										else
+											score += 100;
+										break;
+									case 1:
+										if(!block[i])
+											score += 10;
+										break;
+									default: break;
+								}
+								break;
+							case Checkers::Player2Checker:
+								switch (length[i]){
+									case 3:
+										score += 5000;
+										break;
+									case 2: 
+										if(!block[i])
+											score += 50;
+										else
+											score += 10;
+										break;
+									default: break;
+								}
+								break;
+							default:
+								break;
+						}
 					}
 				}
-				ty = y - (lengthleft + 1);
-				while((ty >= 0) && (ty <= 5)){
-					lengthleft++;
-					ty = y - (lengthleft + 1);
-				}
-				if(lengthright == 3){
-					amount += 3000;
-				}else if(lengthright == 2){
-					if(lengthleft > 0){
-						amount += 100;
-					}
-				}else if(lengthright == 1){
-					if(lengthleft > 1){
-						amount += 10;
-					}
-				}
-				// attack
-				lengthleft = 0;
-				lengthright = 0;
-				ty = y + (lengthright + 1);
-				if((ty >= 0) && (ty <= 5)){
-					value = board.getChecker(Coordinates{i, ty});
-					while(value == Checkers::Player2Checker){
-						lengthright++;
-						ty = y + (lengthright + 1);
-						if((ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{i, ty});
-					}
-				}
-				ty = y - (lengthleft + 1);
-				while((ty >= 0) && (ty <= 5)){
-					lengthleft++;
-					ty = y - (lengthleft + 1);
-				}
-				if(lengthright == 3){
-					amount += 5000;
-				}else if(lengthright == 2){
-					if(lengthleft > 0){
-						amount += 100;
-					}
-				}else if(lengthright == 1){
-					if(lengthleft > 1){
-						amount += 50;
-					}
-				}
-				//end of y check
-				//start of xy check
-				// defence
-				lengthleft = 0;
-				lengthright = 0;
-				blockright = true;
-				blockleft = true;
-				x = i + (lengthright + 1);
-				ty = y + (lengthright + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockright = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player1Checker){
-						lengthright++;
-						x = i + (lengthright + 1);
-						ty = y + (lengthright + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
-				}
-				x = i - (lengthleft + 1);
-				ty = y - (lengthleft + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockleft = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player1Checker){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						ty = y - (lengthleft + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3){
-					amount += 3000;
-				}else if(sumlength == 2){
-					if((blockright == false) && (blockleft == false)){
-						amount += 2000;
-					}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
-						amount += 100;
-					}
-				}else if(sumlength == 1){
-					if((blockright == false) && (blockleft == false)) amount += 10;
-				}
-				// attack
-				lengthleft = 0;
-				lengthright = 0;
-				blockright = true;
-				blockleft = true;
-				x = i + (lengthright + 1);
-				ty = y + (lengthright + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockright = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player2Checker){
-						lengthright++;
-						x = i + (lengthright + 1);
-						ty = y + (lengthright + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
-				}
-				x = i - (lengthleft + 1);
-				ty = y - (lengthleft + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockleft = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player2Checker){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						ty = y - (lengthleft + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player1Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3){
-					amount += 5000;
-				}else if(sumlength == 2){
-					if((blockright == false) && (blockleft == false)){
-						amount += 50;
-					}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
-						amount += 10;
-					}
-				}
-				//end of xy check
-				//start of yx check
-				// defence
-				lengthleft = 0;
-				lengthright = 0;
-				blockright = true;
-				blockleft = true;
-				x = i + (lengthright + 1);
-				ty = y - (lengthright + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockright = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player1Checker){
-						lengthright++;
-						x = i + (lengthright + 1);
-						ty = y - (lengthright + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
-				}
-				x = i - (lengthleft + 1);
-				ty = y + (lengthleft + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockleft = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player1Checker){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						ty = y + (lengthleft + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3){
-					amount += 3000;
-				}else if(sumlength == 2){
-					if((blockright == false) && (blockleft == false)){
-						amount += 2000;
-					}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
-						amount += 100;
-					}
-				}else if(sumlength == 1){
-					if((blockright == false) && (blockleft == false)) amount += 10;
-				}
-				// attack
-				lengthleft = 0;
-				lengthright = 0;
-				blockright = true;
-				blockleft = true;
-				x = i + (lengthright + 1);
-				ty = y - (lengthright + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockright = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player1Checker){
-						lengthright++;
-						x = i + (lengthright + 1);
-						ty = y - (lengthright + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockright = true;
-				}
-				x = i - (lengthleft + 1);
-				ty = y + (lengthleft + 1);
-				if((x >= 0) && (x <= 6) && (ty >= 0) && (ty <= 5)){
-					blockleft = false;
-					value = board.getChecker(Coordinates{x, ty});
-					while(value == Checkers::Player1Checker){
-						lengthleft++;
-						x = i - (lengthleft + 1);
-						ty = y + (lengthleft + 1);
-						if((x < 0) || (x > 6) || (ty < 0) || (ty > 5)) break;
-						value = board.getChecker(Coordinates{x, ty});
-					}
-					if((value == Checkers::Player2Checker) || (x < 0) || (x > 6) || (ty < 0) || (ty > 5)) blockleft = true;
-				}
-				sumlength = lengthleft + lengthright;
-				if(sumlength >= 3){
-					amount += 5000;
-				}else if(sumlength == 2){
-					if((blockright == false) && (blockleft == false)){
-						amount += 50;
-					}else if(((blockright == true) && (blockleft == false)) || ((blockright == false) && (blockleft == true))){
-						amount += 10;
-					}
-				}
-				//end of yx check
-				//save col value
-				if(amount < 1) amount = 1;
-				score[i] = amount;
-				if(amount > max) max = amount;
-				amount = 0;
-			}else{
-				score[i] = 0;
+				// end score add
+			}
+			// end axes(x( - ), xy( / ), yx( \ )) check
+			if(score == max){
+				maxIndices.push_back(x);
+			}else if(score > max){
+				maxIndices.clear();
+				max = score;
+				maxIndices.push_back(x);
 			}
 		}
-		//check where to place
-		for(int i = 0; i < 7; i++){
-			amount = score[i];
-			if(amount == max) maxscore++;
-		}
-		if(maxscore > 1){
-			int drawscoreamount = 0;
-			std::vector<int> drawscore;
-			drawscore.resize(maxscore);
-			for(int i = 0; i < 7; i++){
-				amount = score[i];
-				if(amount == max){
-					drawscore[drawscoreamount] = i;
-					drawscoreamount++;
-				}
-			}
-			srand(time(0));
-			int losamount = (rand() % drawscoreamount);
-			yv = drawscore[losamount];
-		}else{
-			for(int i = 0; i < 7; i++){
-				amount = score[i];
-				if(amount == max) yv = i;
-			}
-		}
-		return yv;
+		srand(time(NULL));
+		return maxIndices.at(rand() % maxIndices.size());
 	}
 	std::string MediumBot::getDifficultyName(){
 		return std::string{"Meduim"};

@@ -26,6 +26,11 @@ namespace c4game{
         check_DownRight = 6,
         check_DownLeft = 7
     };
+    constexpr CheckDirection CHECK_AXES[3][2]{
+        {CheckDirection::check_Right, CheckDirection::check_Left}, 
+        {CheckDirection::check_DownLeft, CheckDirection::check_UpRight}, 
+        {CheckDirection::check_DownRight, CheckDirection::check_UpLeft}
+    };
     struct Coordinates{
         int x;
         int y;
@@ -47,6 +52,7 @@ namespace c4game{
             int countCheckersInLine(Coordinates coordinates, Checkers checker, CheckDirection direction, bool countOrigin = true) const;
             int getNextEmpty(int x) const; // if full or wrong coordinates: -1
             bool isBoardFull() const;
+            bool isInsideBoard(Coordinates coordinates) const;
 
             Board(const Board&) = delete;
             Board& operator=(const Board&) = delete;
