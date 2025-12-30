@@ -1,7 +1,5 @@
 #pragma once
 
-#include "board.hpp"
-
 #include <string>
 #include <vector>
 #include <iostream>
@@ -19,11 +17,12 @@
 #include <concepts>
 #include <type_traits>
 #include <utility>
+#include <functional>
 
 #define DEFINE_KEYS_AMOUNT 13
 
 namespace c4game{
-    enum Keys{
+    enum struct Keys{
         key_0 = 48,
         key_1 = 49, 
         key_2 = 50,
@@ -45,8 +44,7 @@ namespace c4game{
     struct KeysOptionWithCondition{
         std::vector<Keys> keys;
         std::string message;
-        Board& board;
-        bool (*condition)(Keys key, const Board& board);
+        std::function<bool(Keys)> checkConditionFunction;
         std::string* falseConditionMessage;
     };
     class InputController{
@@ -56,6 +54,7 @@ namespace c4game{
             static Keys getKeyOption(const std::vector<KeysOption>& keysOptions, const std::string* message, bool clearConsole);
             static Keys getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const std::string* message, bool clearConsole);
         private:
+            static void outputKeysWithLabel (const std::vector<Keys>& keys, const std::string& message, std::string &keysText);
             static bool isKeyDefine(Keys key);
             static std::string getKeyString(Keys key);
             static char getKey(){
