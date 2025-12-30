@@ -10,7 +10,7 @@
 #include <iostream>
 
 namespace c4game{
-    enum DifficultyLevel{
+    enum struct DifficultyLevel{
         player = 0,
         veryeasy = 1,
         easy = 2,
