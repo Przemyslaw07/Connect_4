@@ -293,6 +293,6 @@ namespace c4game{
 		return maxIndices.at(rand() % maxIndices.size());
 	}
 	std::string MediumBot::getDifficultyName(){
-		return std::string{"Meduim"};
+		return std::string{"Medium"};
 	}
 }//namespace c4game
