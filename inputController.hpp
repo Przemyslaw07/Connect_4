@@ -56,6 +56,7 @@ namespace c4game{
             static Keys getKeyOption(const std::vector<KeysOption>& keysOptions, const std::string* message, bool clearConsole);
             static Keys getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const std::string* message, bool clearConsole);
         private:
+            static void outputKeysWithLabel (const std::vector<Keys>& keys, const std::string& message, std::string &keysText);
             static bool isKeyDefine(Keys key);
             static std::string getKeyString(Keys key);
             static char getKey(){

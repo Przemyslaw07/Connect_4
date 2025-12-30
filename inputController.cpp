@@ -1,14 +1,24 @@
 #include "inputController.hpp"
 
 namespace c4game{
-    Keys InputController::getKey(const std::vector<Keys>* acceptedKeys, const std::string* message, bool clearConsole){
-		if(clearConsole){
-			#ifdef _WIN32
+    void clearTerminal () {
+        #ifdef _WIN32
         		system("cls");
-			#else
+		#else
         		system("clear");
-			#endif
-		}
+		#endif
+    }
+    void InputController::outputKeysWithLabel (const std::vector<Keys>& keys, const std::string& label, std::string &keysText) {
+        keysText.clear();
+        for(size_t j = 0; j < keys.size(); j++)
+            keysText += getKeyString(keys.at(j)) + ", ";
+        if(!keysText.empty())
+            keysText.erase(keysText.size() - 2, 2);
+        std::cout << keysText << " " << label << std::endl;
+    }
+    Keys InputController::getKey(const std::vector<Keys>* acceptedKeys, const std::string* message, bool clearConsole){
+		if(clearConsole)
+            clearTerminal();
         if(message)
             std::cout << *message << std::endl;
         if(acceptedKeys){
@@ -34,24 +44,13 @@ namespace c4game{
         }
     }
     Keys InputController::getKeyOption(const std::vector<KeysOption>& keysOptions, const std::string* message, bool clearConsole){
-		if(clearConsole){
-			#ifdef _WIN32
-        		system("cls");
-			#else
-        		system("clear");
-			#endif
-		}
+		if(clearConsole)
+            clearTerminal();
         if(message)
             std::cout << *message << std::endl;
         std::string keysText;
-        for(size_t i = 0; i < keysOptions.size(); i++){
-            keysText.clear();
-            for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
-                keysText += getKeyString(keysOptions.at(i).keys.at(j)) + ", ";
-            if(!keysText.empty())
-                keysText.erase(keysText.size() - 2, 2);
-            std::cout << keysText << " " << keysOptions.at(i).message << std::endl;
-        }
+        for(size_t i = 0; i < keysOptions.size(); i++)
+            outputKeysWithLabel(keysOptions.at(i).keys, keysOptions.at(i).message, keysText);
         Keys keyClicked;
         while(true) {
             keyClicked = static_cast<Keys>(getKey());
@@ -59,54 +58,37 @@ namespace c4game{
                 for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
                     if(keysOptions.at(i).keys.at(j) == keyClicked)
                         return keysOptions.at(i).keys.at(j);
-                    
             }
         }
     }
     Keys InputController::getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const std::string* message, bool clearConsole){
-		if(clearConsole){
-			#ifdef _WIN32
-        		system("cls");
-			#else
-        		system("clear");
-			#endif
-		}
-    if(message)
-        std::cout << *message << std::endl;
-    std::string keysText;
-    for(size_t i = 0; i < keysOptions.size(); i++){
-        keysText.clear();
-        for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
-            keysText += getKeyString(keysOptions.at(i).keys.at(j)) + ", ";
-        if(!keysText.empty())
-            keysText.erase(keysText.size() - 2, 2);
-        std::cout << keysText << " " << keysOptions.at(i).message << std::endl;
-    }
-    Keys keyClicked;
-    bool isMessage = false;
-    while(true) {
-        keyClicked = static_cast<Keys>(getKey());
-        for(size_t i = 0; i < keysOptions.size(); i++){
-            for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++)
-                if(keysOptions.at(i).keys.at(j) == keyClicked){
-                    if(keysOptions.at(i).condition){
-                        if(!keysOptions.at(i).condition(keyClicked, keysOptions.at(i).board)){
-                            if(!isMessage){
-                                std::cout << *keysOptions.at(i).falseConditionMessage << std::endl;
-                                isMessage = true;
-                            }
-                        }else{
+		if(clearConsole)
+            clearTerminal();
+        if(message)
+            std::cout << *message << std::endl;
+        std::string keysText;
+        for(size_t i = 0; i < keysOptions.size(); i++)
+            outputKeysWithLabel(keysOptions.at(i).keys, keysOptions.at(i).message, keysText);
+        Keys keyClicked;
+        bool isMessage = false;
+        while(true) {
+            keyClicked = static_cast<Keys>(getKey());
+            for(size_t i = 0; i < keysOptions.size(); i++){
+                for(size_t j = 0; j < keysOptions.at(i).keys.size(); j++){
+                    if(keysOptions.at(i).keys.at(j) == keyClicked){
+                        if(!keysOptions.at(i).condition)
                             return keysOptions.at(i).keys.at(j);
+                        if(keysOptions.at(i).condition(keyClicked, keysOptions.at(i).board))
+                            return keysOptions.at(i).keys.at(j);
+                        if(!isMessage){
+                            std::cout << *keysOptions.at(i).falseConditionMessage << std::endl;
+                            isMessage = true;
                         }
-                    }else{
-                        return keysOptions.at(i).keys.at(j);
                     }
                 }
-
-                
+            }
         }
     }
-}
     bool InputController::isKeyDefine(Keys key){
         switch (key){
             case key_0:
