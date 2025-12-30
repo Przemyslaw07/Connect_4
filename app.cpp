@@ -89,7 +89,6 @@ namespace c4game{
                 option.push_back(KeysOption{std::vector<Keys>{key_1}, std::string("Very Easy")});
                 option.push_back(KeysOption{std::vector<Keys>{key_2}, std::string("Easy")});
                 option.push_back(KeysOption{std::vector<Keys>{key_3}, std::string("Medium")});
-                option.push_back(KeysOption{std::vector<Keys>{key_4}, std::string("Hard")});
 
                 selectedKey = InputController::getKeyOption(option, &message, true);
 
@@ -105,7 +104,6 @@ namespace c4game{
                 option.push_back(KeysOption{std::vector<Keys>{key_1}, std::string("Very Easy")});
                 option.push_back(KeysOption{std::vector<Keys>{key_2}, std::string("Easy")});
                 option.push_back(KeysOption{std::vector<Keys>{key_3}, std::string("Medium")});
-                option.push_back(KeysOption{std::vector<Keys>{key_4}, std::string("Hard")});
 
                 
                 message = "Select the difficulty level of the red bot";

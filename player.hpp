@@ -97,12 +97,4 @@ namespace c4game{
             int chooseCol(Board& board);
             std::string getDifficultyName();
     };
-    /*
-    HardBot:
-    */
-    class HardBot : public BasePlayer{
-        public:
-            int chooseCol(Board& board);
-            std::string getDifficultyName();
-    };
 } // namespace c4game
