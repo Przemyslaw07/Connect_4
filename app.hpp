@@ -2,7 +2,7 @@
 
 #include "board.hpp"
 #include "player.hpp"
-#include "inputController.hpp"
+#include "terminalController.hpp"
 
 #include <vector>
 #include <memory>

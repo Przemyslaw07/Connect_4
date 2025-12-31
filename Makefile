@@ -15,7 +15,7 @@ else
 endif
 
 # Sources and objects
-SRCS := board.cpp player.cpp app.cpp main.cpp inputController.cpp
+SRCS := board.cpp player.cpp app.cpp main.cpp terminalController.cpp
 OBJS := $(SRCS:.cpp=.o)
 
 # Default rule

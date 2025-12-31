@@ -20,17 +20,17 @@ namespace c4game{
 	int Player::chooseCol(Board& board){
 		std::string message = "Select column from 1 to 7 where you want to drop your checker";
 		std::string errorMessage = "Selected column is full, please select another";
-		std::function<bool(Keys)> condition = [&board](Keys key) -> bool {
+		std::function<bool(terminalController::Keys)> condition = [&board](terminalController::Keys key) -> bool {
 			return (board.getNextEmpty(static_cast<int>(key) - 49) != -1);
 		};
-		std::vector<KeysOptionWithCondition> option;
-		option.push_back(KeysOptionWithCondition{
-			std::vector<Keys>{Keys::key_1, Keys::key_2, Keys::key_3, Keys::key_4, Keys::key_5, Keys::key_6, Keys::key_7},
+		std::vector<terminalController::KeysOptionWithCondition> option;
+		option.push_back(terminalController::KeysOptionWithCondition{
+			std::vector<terminalController::Keys>{terminalController::Keys::key_1, terminalController::Keys::key_2, terminalController::Keys::key_3, terminalController::Keys::key_4, terminalController::Keys::key_5, terminalController::Keys::key_6, terminalController::Keys::key_7},
 			std::string("Select column"), condition, &errorMessage});
-		option.push_back(KeysOptionWithCondition{std::vector<Keys>{Keys::key_Esc}, std::string("Exit game"), nullptr, nullptr});
+		option.push_back(terminalController::KeysOptionWithCondition{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, std::string("Exit game"), nullptr, nullptr});
 
-		Keys selectedKey = InputController::getKeyOptionWithCondition(option, &message, false);
-		if(selectedKey == Keys::key_Esc) return 8;
+		terminalController::Keys selectedKey = terminalController::input::getKeyOptionWithCondition(option, &message, false);
+		if(selectedKey == terminalController::Keys::key_Esc) return 8;
 		return static_cast<int>(selectedKey) - 49;
 	}
 	std::string Player::getDifficultyName(){
