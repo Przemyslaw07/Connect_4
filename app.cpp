@@ -85,11 +85,11 @@ namespace c4game{
     void Connect4App::endGameMessage(){
         currentPlayer = (currentPlayer + 1) & 1;
         if(board.getStatus() == BoardInfo::gameOver_Win){
-            std::cout << "Player "<<currentPlayer + 1<<" ("<<getColorName((currentPlayer==0?BGColors::red:BGColors::yellow))<<") win" << std::endl;
+            terminalController::output::print("Player " + std::to_string(currentPlayer + 1) + " (" + terminalController::colors::getColorName(currentPlayer==0 ? terminalController::colors::BGColors::red : terminalController::colors::BGColors::yellow) + ") win");
         }else if(board.getStatus() == BoardInfo::gameOver_Draw){
-	        std::cout << "Draw" << std::endl;
+	        terminalController::output::print("Draw");
         }else{
-            std::cout << "Game Quit" << std::endl;
+	        terminalController::output::print("Game Quit");
         }
 
         std::string message = "Do you want to play next game?";

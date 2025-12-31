@@ -56,7 +56,7 @@ namespace c4game{
                 keysText += getKeyString(keys.at(j)) + ", ";
             if(!keysText.empty())
                 keysText.erase(keysText.size() - 2, 2);
-            std::cout << keysText << " " << label << std::endl;
+            output::print(keysText + " " + label);
         }
         void clearTerminal(){
             #ifdef _WIN32
@@ -70,14 +70,14 @@ namespace c4game{
                 if(clearConsole)
                     clearTerminal();
                 if(message)
-                    std::cout << *message << std::endl;
+                    output::print(*message);
                 if(acceptedKeys){
                     std::string keysText;
                     for(size_t i = 0; i < acceptedKeys->size(); i++)
                         keysText += getKeyString(acceptedKeys->at(i)) + ", ";
                     if(!keysText.empty())
                         keysText.erase(keysText.size() - 2, 2);
-                    std::cout << keysText << std::endl;
+                    output::print(keysText);
                 }
                 Keys keyClicked;
                 while(true) {
@@ -97,7 +97,7 @@ namespace c4game{
                 if(clearConsole)
                     clearTerminal();
                 if(message)
-                    std::cout << *message << std::endl;
+                    output::print(*message);
                 std::string keysText;
                 for(size_t i = 0; i < keysOptions.size(); i++)
                     outputKeysWithLabel(keysOptions.at(i).keys, keysOptions.at(i).message, keysText);
@@ -115,7 +115,7 @@ namespace c4game{
                 if(clearConsole)
                     clearTerminal();
                 if(message)
-                    std::cout << *message << std::endl;
+                    output::print(*message);
                 std::string keysText;
                 for(size_t i = 0; i < keysOptions.size(); i++)
                     outputKeysWithLabel(keysOptions.at(i).keys, keysOptions.at(i).message, keysText);
@@ -131,7 +131,7 @@ namespace c4game{
                                 if(keysOptions.at(i).checkConditionFunction(keyClicked))
                                     return keysOptions.at(i).keys.at(j);
                                 if(!isMessage){
-                                    std::cout << *keysOptions.at(i).falseConditionMessage << std::endl;
+                                    output::print(*keysOptions.at(i).falseConditionMessage);
                                     isMessage = true;
                                 }
                             }
@@ -141,7 +141,93 @@ namespace c4game{
             }
         }
         namespace output{
-
+            void print(std::string message, bool clear){
+                if(clear)
+                    clearTerminal();
+                std::cout << message <<std::endl;
+            }
+        }
+        namespace colors{
+            std::string getColorName(TextColors color){
+                switch (color){
+                    case TextColors::none:
+                        return std::string("None");
+                    case TextColors::black:
+                        return std::string("Black");
+                    case TextColors::red:
+                        return std::string("Red");
+                    case TextColors::green:
+                        return std::string("Green");
+                    case TextColors::yellow:
+                        return std::string("Yellow");
+                    case TextColors::blue:
+                        return std::string("Blue");
+                    case TextColors::magenta:
+                        return std::string("Magenta");
+                    case TextColors::cyan:
+                        return std::string("Cyan");
+                    case TextColors::white:
+                        return std::string("White");
+                    case TextColors::bright_black:
+                        return std::string("Bright Black");
+                    case TextColors::bright_red:
+                        return std::string("Bright Red");
+                    case TextColors::bright_green:
+                        return std::string("Bright Green");
+                    case TextColors::bright_yellow:
+                        return std::string("Bright Yellow");
+                    case TextColors::bright_blue:
+                        return std::string("Bright Blue");
+                    case TextColors::bright_magenta:
+                        return std::string("Bright Magenta");
+                    case TextColors::bright_cyan:
+                        return std::string("Bright Cyan");
+                    case TextColors::bright_white:
+                        return std::string("Bright White");
+                    default:
+                        return std::string("");
+                }
+            }
+            std::string getColorName(BGColors color){
+                switch (color){
+                    case BGColors::none:
+                        return std::string("None");
+                    case BGColors::black:
+                        return std::string("Black");
+                    case BGColors::red:
+                        return std::string("Red");
+                    case BGColors::green:
+                        return std::string("Green");
+                    case BGColors::yellow:
+                        return std::string("Yellow");
+                    case BGColors::blue:
+                        return std::string("Blue");
+                    case BGColors::magenta:
+                        return std::string("Magenta");
+                    case BGColors::cyan:
+                        return std::string("Cyan");
+                    case BGColors::white:
+                        return std::string("White");
+                    case BGColors::bright_black:
+                        return std::string("Bright Black");
+                    case BGColors::bright_red:
+                        return std::string("Bright Red");
+                    case BGColors::bright_green:
+                        return std::string("Bright Green");
+                    case BGColors::bright_yellow:
+                        return std::string("Bright Yellow");
+                    case BGColors::bright_blue:
+                        return std::string("Bright Blue");
+                    case BGColors::bright_magenta:
+                        return std::string("Bright Magenta");
+                    case BGColors::bright_cyan:
+                        return std::string("Bright Cyan");
+                    case BGColors::bright_white:
+                        return std::string("Bright White");
+                    default:
+                        return std::string("");
+                }
+            }
         }
     }
 

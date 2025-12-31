@@ -7,15 +7,13 @@
 #include <string>
 #include <ctime>
 #include <vector>
-#include <iostream>
 
 namespace c4game{
     enum struct DifficultyLevel{
         player = 0,
         veryeasy = 1,
         easy = 2,
-        medium = 3,
-        hard = 4
+        medium = 3
     };
 
     class BasePlayer{

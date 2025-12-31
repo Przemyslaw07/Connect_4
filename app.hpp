@@ -7,7 +7,6 @@
 #include <vector>
 #include <memory>
 #include <string>
-#include <iostream>
 
 namespace c4game{
     enum struct AppStatus{
