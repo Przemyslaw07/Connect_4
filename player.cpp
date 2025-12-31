@@ -18,23 +18,23 @@ namespace c4game{
 	}
 	//player
 	int Player::chooseCol(Board& board){
-		std::string message = "Select column from 1 to 7 where you want to drop your checker";
-		std::string errorMessage = "Selected column is full, please select another";
+		c4string message = "Select column from 1 to 7 where you want to drop your checker";
+		c4string errorMessage = "Selected column is full, please select another";
 		std::function<bool(terminalController::Keys)> condition = [&board](terminalController::Keys key) -> bool {
 			return (board.getNextEmpty(static_cast<int>(key) - 49) != -1);
 		};
 		std::vector<terminalController::KeysOptionWithCondition> option;
 		option.push_back(terminalController::KeysOptionWithCondition{
 			std::vector<terminalController::Keys>{terminalController::Keys::key_1, terminalController::Keys::key_2, terminalController::Keys::key_3, terminalController::Keys::key_4, terminalController::Keys::key_5, terminalController::Keys::key_6, terminalController::Keys::key_7},
-			std::string("Select column"), condition, &errorMessage});
-		option.push_back(terminalController::KeysOptionWithCondition{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, std::string("Exit game"), nullptr, nullptr});
+			c4string("Select column"), condition, &errorMessage});
+		option.push_back(terminalController::KeysOptionWithCondition{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("Exit game"), nullptr, nullptr});
 
 		terminalController::Keys selectedKey = terminalController::input::getKeyOptionWithCondition(option, &message, false);
 		if(selectedKey == terminalController::Keys::key_Esc) return 8;
 		return static_cast<int>(selectedKey) - 49;
 	}
-	std::string Player::getDifficultyName(){
-		return std::string{"Player"};
+	c4string Player::getDifficultyName(){
+		return c4string{"Player"};
 	}
 	//very easy
 	int VeryEasyBot::chooseCol(Board& board){
@@ -59,8 +59,8 @@ namespace c4game{
 		srand(time(NULL));
 		return maxIndices.at(rand() % maxIndices.size());
 	}
-	std::string VeryEasyBot::getDifficultyName(){
-		return std::string{"Very Easy"};
+	c4string VeryEasyBot::getDifficultyName(){
+		return c4string{"Very Easy"};
 	}
 	//easy
 	int EasyBot::chooseCol(Board& board){
@@ -119,8 +119,8 @@ namespace c4game{
 		srand(time(NULL));
 		return maxIndices.at(rand() % maxIndices.size());
 	}
-	std::string EasyBot::getDifficultyName(){
-		return std::string{"Easy"};
+	c4string EasyBot::getDifficultyName(){
+		return c4string{"Easy"};
 	}
 	//medium
 	int MediumBot::chooseCol(Board& board){
@@ -294,7 +294,7 @@ namespace c4game{
 		srand(time(NULL));
 		return maxIndices.at(rand() % maxIndices.size());
 	}
-	std::string MediumBot::getDifficultyName(){
-		return std::string{"Medium"};
+	c4string MediumBot::getDifficultyName(){
+		return c4string{"Medium"};
 	}
 }//namespace c4game

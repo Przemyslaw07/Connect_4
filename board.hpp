@@ -1,8 +1,9 @@
 #pragma once
 
 #include "terminalController.hpp"
+#include "colors.hpp"
+#include "c4string.hpp"
 
-#include <string>
 #include <cassert>
 
 namespace c4game{

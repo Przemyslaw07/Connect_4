@@ -4,7 +4,6 @@
 #include "terminalController.hpp"
 
 #include <memory>
-#include <string>
 #include <ctime>
 #include <vector>
 
@@ -20,7 +19,7 @@ namespace c4game{
         public:
             static std::unique_ptr<BasePlayer> createPlayer(DifficultyLevel difficultyLevel);
             virtual int chooseCol(Board& board) = 0;
-            virtual std::string getDifficultyName() = 0;
+            virtual c4string getDifficultyName() = 0;
             virtual ~BasePlayer() = default;
     };
     /*
@@ -30,7 +29,7 @@ namespace c4game{
     class Player : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
     /*
     VeryEasyBot:
@@ -39,7 +38,7 @@ namespace c4game{
     class VeryEasyBot : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
     /*
     EasyBot:
@@ -58,7 +57,7 @@ namespace c4game{
     class EasyBot : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
     /*
     MediumBot:
@@ -93,6 +92,6 @@ namespace c4game{
     class MediumBot : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
 } // namespace c4game

@@ -25,12 +25,12 @@ namespace c4game{
 		status = BoardInfo::gameOn;
 	}
 	void Board::display(bool clear){
-		std::string boardString{""};
+		c4string boardString{""};
 		for(int i = 0; i < 44; i++)
-			boardString += terminalController::colors::setBGColor(terminalController::colors::BOARD_BGCOLOR) + " ";
+			boardString += colors::setBGColor(colors::BOARD_BGCOLOR) + " ";
 		boardString += "\n ";
 		for(int i = 0; i < 7; i++)
-			boardString += " " + terminalController::colors::setBGColor(terminalController::colors::BGColors::bright_white) + terminalController::colors::setTextColor(terminalController::colors::TextColors::black) + "Col" + std::to_string(i + 1) + terminalController::colors::setBGColor(terminalController::colors::BOARD_BGCOLOR) + " ";
+			boardString += " " + colors::setBGColor(colors::BGColors::bright_white) + colors::setTextColor(colors::TextColors::black) + "Col" + std::to_string(i + 1) + colors::setBGColor(colors::BOARD_BGCOLOR) + " ";
 		boardString += " \n";
 		for(int ty = 0; ty < 6; ty++){
 			for(int i2 = 0; i2 < 44; i2++)
@@ -42,21 +42,21 @@ namespace c4game{
 					boardString += " ";
 					if(board[tx][ty] == Checkers::Player1Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += terminalController::colors::setBGColor(terminalController::colors::BGColors::red) + " ";
+							boardString += colors::setBGColor(colors::BGColors::red) + " ";
 					else if(board[tx][ty] == Checkers::Player2Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += terminalController::colors::setBGColor(terminalController::colors::BGColors::yellow) + " ";
+							boardString += colors::setBGColor(colors::BGColors::yellow) + " ";
 					else
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += terminalController::colors::setBGColor(terminalController::colors::BGColors::none) + " ";
-					boardString += terminalController::colors::setBGColor(terminalController::colors::BOARD_BGCOLOR) + " ";
+							boardString += colors::setBGColor(colors::BGColors::none) + " ";
+					boardString += colors::setBGColor(colors::BOARD_BGCOLOR) + " ";
 				}
 				boardString += " \n";
 			}
 		}
 		for(int i2 = 0; i2 < 44; i2++)
 			boardString += " ";
-		boardString += terminalController::colors::resetTerminalColors() + "\n";
+		boardString += colors::resetTerminalColors() + "\n";
 		terminalController::output::print(boardString, clear);
 	}
 	BoardInfo Board::dropChecker(int x, Checkers checker){

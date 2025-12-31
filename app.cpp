@@ -43,16 +43,16 @@ namespace c4game{
             gameType = nullptr;
         }
     }
-    std::string getGameTypeName(GameTypes gameType){
+    c4string getGameTypeName(GameTypes gameType){
         switch(gameType){
             case GameTypes::singlePlayer:
-                return std::string("SinglePlayer");
+                return c4string("SinglePlayer");
             case GameTypes::multiPlayer:
-                return std::string("MultiPlayer");
+                return c4string("MultiPlayer");
             case GameTypes::simulation:
-                return std::string("Simulation");
+                return c4string("Simulation");
             default:
-                return std::string("");
+                return c4string("");
         }          
     }
     Connect4App::Connect4App() : appSettings(), currentPlayer{0} {
@@ -75,7 +75,7 @@ namespace c4game{
     }
     void Connect4App::gameLoop(){
         std::vector simulationWaitKeys{terminalController::Keys::key_Space};
-        std::string simulationWaitString("Press space to see next move");
+        c4string simulationWaitString("Press space to see next move");
         board.display(true);
         board.dropChecker(players.at(currentPlayer)->chooseCol(board), (currentPlayer == 0 ? Checkers::Player1Checker : Checkers::Player2Checker));
         if(appSettings.isGameTypes(GameTypes::simulation))
@@ -85,17 +85,17 @@ namespace c4game{
     void Connect4App::endGameMessage(){
         currentPlayer = (currentPlayer + 1) & 1;
         if(board.getStatus() == BoardInfo::gameOver_Win){
-            terminalController::output::print("Player " + std::to_string(currentPlayer + 1) + " (" + terminalController::colors::getColorName(currentPlayer==0 ? terminalController::colors::BGColors::red : terminalController::colors::BGColors::yellow) + ") win");
+            terminalController::output::print("Player " + std::to_string(currentPlayer + 1) + " (" + colors::getColorName(currentPlayer==0 ? colors::BGColors::red : colors::BGColors::yellow) + ") win");
         }else if(board.getStatus() == BoardInfo::gameOver_Draw){
 	        terminalController::output::print("Draw");
         }else{
 	        terminalController::output::print("Game Quit");
         }
 
-        std::string message = "Do you want to play next game?";
+        c4string message = "Do you want to play next game?";
 		std::vector<terminalController::KeysOption> option;
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Enter}, std::string("Yes")});
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, std::string("No, exit")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Enter}, c4string("Yes")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("No, exit")});
 
         terminalController::Keys selectedKey = terminalController::input::getKeyOption(option, &message, false);
 		if(selectedKey == terminalController::Keys::key_Esc) appSettings.setAppStatus(AppStatus::close);
@@ -106,24 +106,24 @@ namespace c4game{
         changeSettings();
     }
     void Connect4App::changeSettings(){
-        std::string message = "Do you want to change settings?";
+        c4string message = "Do you want to change settings?";
 		std::vector<terminalController::KeysOption> option;
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Enter}, std::string("Yes")});
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, std::string("No")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Enter}, c4string("Yes")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("No")});
 
         terminalController::Keys selectedKey = terminalController::input::getKeyOption(option, &message, true);
         if(selectedKey == terminalController::Keys::key_Enter) setSettings();
     }
     void Connect4App::setSettings(){
-        std::string message;
+        c4string message;
         std::vector<terminalController::KeysOption> option;
         terminalController::Keys selectedKey;
         //set Game Type
         message = "Do you want to play in single player or multiplayer mode?";
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_1}, std::string("Single player")});
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_2}, std::string("Multiplayer")});
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_3}, std::string("Simulation")});
-		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, std::string("Exit")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_1}, c4string("Single player")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_2}, c4string("Multiplayer")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_3}, c4string("Simulation")});
+		option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("Exit")});
 
         selectedKey = terminalController::input::getKeyOption(option, &message, true);
 		if(selectedKey == terminalController::Keys::key_Esc){
@@ -136,9 +136,9 @@ namespace c4game{
             case GameTypes::singlePlayer:
                 message = "Which level of difficulty do you choose?";
                 option.clear();
-                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_1}, std::string("Very Easy")});
-                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_2}, std::string("Easy")});
-                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_3}, std::string("Medium")});
+                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_1}, c4string("Very Easy")});
+                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_2}, c4string("Easy")});
+                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_3}, c4string("Medium")});
 
                 selectedKey = terminalController::input::getKeyOption(option, &message, true);
 
@@ -151,9 +151,9 @@ namespace c4game{
                 break;
             case GameTypes::simulation:
                 option.clear();
-                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_1}, std::string("Very Easy")});
-                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_2}, std::string("Easy")});
-                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_3}, std::string("Medium")});
+                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_1}, c4string("Very Easy")});
+                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_2}, c4string("Easy")});
+                option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_3}, c4string("Medium")});
 
                 
                 message = "Select the difficulty level of the red bot";
@@ -170,8 +170,8 @@ namespace c4game{
         if(appSettings.isGameTypes(GameTypes::simulation)) message += "\nDifficulty level of the red bot: " + players.at(0)->getDifficultyName() + "\nDifficulty level of the yellow bot: " + players.at(1)->getDifficultyName();
         message += "\nDo you confirm the settings?";
         option.clear();
-        option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Enter}, std::string("Yes")});
-        option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, std::string("No, return")});
+        option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Enter}, c4string("Yes")});
+        option.push_back(terminalController::KeysOption{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("No, return")});
 
         selectedKey = terminalController::input::getKeyOption(option, &message, true);
         if(selectedKey == terminalController::Keys::key_Esc){
