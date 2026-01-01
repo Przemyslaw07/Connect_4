@@ -55,7 +55,7 @@ namespace c4game{
             for(size_t j = 0; j < keys.size(); j++)
                 keysText += getKeyString(keys.at(j)) + ", ";
             if(!keysText.empty())
-                keysText.erase(keysText.size() - 2, 2);
+                keysText.erase(keysText.length() - 2, 2);
             output::print(keysText + " " + label);
         }
         void clearTerminal(){
@@ -66,18 +66,21 @@ namespace c4game{
             #endif
         }
         namespace input{
-            Keys getKey(const std::vector<Keys>* acceptedKeys, const c4string* message, bool clearConsole){
-                if(clearConsole)
+            Keys getKey(const std::vector<Keys>* acceptedKeys, const c4string* message, bool clear){
+                if(clear)
                     clearTerminal();
                 if(message)
                     output::print(*message);
                 if(acceptedKeys){
                     c4string keysText;
+                    
                     for(size_t i = 0; i < acceptedKeys->size(); i++)
                         keysText += getKeyString(acceptedKeys->at(i)) + ", ";
                     if(!keysText.empty())
-                        keysText.erase(keysText.size() - 2, 2);
+                        keysText.erase(keysText.length() - 2, 2);
                     output::print(keysText);
+                    
+                    //outputKeysWithLabel(*acceptedKeys, nullptr, keysText);
                 }
                 Keys keyClicked;
                 while(true) {
@@ -93,8 +96,17 @@ namespace c4game{
                     }
                 }
             }
-            Keys getKeyOption(const std::vector<KeysOption>& keysOptions, const c4string* message, bool clearConsole){
-                if(clearConsole)
+            Keys getKey(const std::vector<Keys>* acceptedKeys, const c4string message, bool clear){
+                return getKey(acceptedKeys, &message, clear);
+            }
+            Keys getKey(const std::vector<Keys> acceptedKeys, const c4string* message, bool clear){
+                return getKey(&acceptedKeys, message, clear);
+            }
+            Keys getKey(const std::vector<Keys> acceptedKeys, const c4string message, bool clear){
+                return getKey(&acceptedKeys, &message, clear);
+            }
+            Keys getKeyOption(const std::vector<KeysOption>& keysOptions, const c4string* message, bool clear){
+                if(clear)
                     clearTerminal();
                 if(message)
                     output::print(*message);
@@ -111,8 +123,11 @@ namespace c4game{
                     }
                 }
             }
-            Keys getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const c4string* message, bool clearConsole){
-                if(clearConsole)
+            Keys getKeyOption(const std::vector<KeysOption>& keysOptions, const c4string message, bool clear){
+                return getKeyOption(keysOptions, &message, clear);
+            }
+            Keys getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const c4string* message, bool clear){
+                if(clear)
                     clearTerminal();
                 if(message)
                     output::print(*message);
@@ -138,6 +153,9 @@ namespace c4game{
                         }
                     }
                 }
+            }
+            Keys getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const c4string message, bool clear){
+                return getKeyOptionWithCondition(keysOptions, &message, clear);
             }
         }
         namespace output{

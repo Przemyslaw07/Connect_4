@@ -25,38 +25,39 @@ namespace c4game{
 		status = BoardInfo::gameOn;
 	}
 	void Board::display(bool clear){
-		c4string boardString{""};
+		c4string boardString{};
+		boardString.setBGColor(colors::BOARD_BGCOLOR);
 		for(int i = 0; i < 44; i++)
-			boardString += colors::setBGColor(colors::BOARD_BGCOLOR) + " ";
-		boardString += "\n ";
+			boardString.addSpace();
+		boardString.addBreakLine();
 		for(int i = 0; i < 7; i++)
-			boardString += " " + colors::setBGColor(colors::BGColors::bright_white) + colors::setTextColor(colors::TextColors::black) + "Col" + std::to_string(i + 1) + colors::setBGColor(colors::BOARD_BGCOLOR) + " ";
-		boardString += " \n";
+			boardString.addSpace().setBGColor(colors::BGColors::bright_white).setTextColor(colors::TextColors::black).append("Col" + std::to_string(i + 1)).addSpace(colors::BOARD_BGCOLOR);
+		boardString.addSpace().addBreakLine();
 		for(int ty = 0; ty < 6; ty++){
 			for(int i2 = 0; i2 < 44; i2++)
-				boardString += " ";
-			boardString += "\n";
+				boardString.addSpace();
+			boardString.addBreakLine();
 			for(int i1 = 0; i1 < 2; i1++){
-				boardString += " ";
+				boardString.addSpace();
 				for(int tx = 0; tx < 7; tx++){
-					boardString += " ";
+				boardString.addSpace();
 					if(board[tx][ty] == Checkers::Player1Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += colors::setBGColor(colors::BGColors::red) + " ";
+							boardString.addSpace(colors::BGColors::red);
 					else if(board[tx][ty] == Checkers::Player2Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += colors::setBGColor(colors::BGColors::yellow) + " ";
+							boardString.addSpace(colors::BGColors::yellow);
 					else
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString += colors::setBGColor(colors::BGColors::none) + " ";
-					boardString += colors::setBGColor(colors::BOARD_BGCOLOR) + " ";
+							boardString.addSpace(colors::BGColors::none);
+					boardString.addSpace(colors::BOARD_BGCOLOR);
 				}
-				boardString += " \n";
+				boardString.addSpace().addBreakLine();
 			}
 		}
 		for(int i2 = 0; i2 < 44; i2++)
-			boardString += " ";
-		boardString += colors::resetTerminalColors() + "\n";
+			boardString.addSpace();
+		boardString.resetColors().addBreakLine();
 		terminalController::output::print(boardString, clear);
 	}
 	BoardInfo Board::dropChecker(int x, Checkers checker){

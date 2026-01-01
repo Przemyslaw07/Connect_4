@@ -49,8 +49,13 @@ namespace c4game{
         void clearTerminal();
         namespace input{
             Keys getKey(const std::vector<Keys>* acceptedKeys, const c4string* message, bool clearConsole);
+            Keys getKey(const std::vector<Keys>* acceptedKeys, const c4string message, bool clearConsole);
+            Keys getKey(const std::vector<Keys> acceptedKeys, const c4string* message, bool clearConsole);
+            Keys getKey(const std::vector<Keys> acceptedKeys, const c4string message, bool clearConsole);
             Keys getKeyOption(const std::vector<KeysOption>& keysOptions, const c4string* message, bool clearConsole);
+            Keys getKeyOption(const std::vector<KeysOption>& keysOptions, const c4string message, bool clearConsole);
             Keys getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const c4string* message, bool clearConsole);
+            Keys getKeyOptionWithCondition(const std::vector<KeysOptionWithCondition>& keysOptions, const c4string message, bool clearConsole);
         }
         namespace output{
             void print(const c4string message, bool clearTerminal = false);
