@@ -1,167 +1,181 @@
 #include "c4string.hpp"
 #include "colors.hpp"
+
 #include <iostream>
-#include <stdexcept>
 
 namespace c4game {
-    c4string::c4string() : ptr(nullptr), ptrSize(0){}
-    c4string::c4string(const char* text, size_t length) : ptrSize{length}{
-        ptr = new char[ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = text[i];
+    void c4string::resizeUp(size_t addedSize){
+        std::cout<<"start resizeing up from "<<ptrSize<<" to "<<ptrSize + addedSize<< "; block taking to this point: "<<ptrBlockAmount<<std::endl<<"ptr: ";
+        std::cout.write(ptr, ptrSize) << std::endl;
+        size_t neededBlockSize = blockNeeded(ptrSize + addedSize);
+        if(neededBlockSize <= ptrBlockAmount){
+            std::cout<<"resizeing up not needed"<<std::endl;
+            ptrSize += addedSize;
+            return;
+        }
+        std::cout<<"resizeing up needed; to: "<<neededBlockSize<<std::endl;
+        size_t newPtrBlocks = std::bit_ceil(neededBlockSize);
+        char* temp = new char[newPtrBlocks * BLOCKSIZE]; 
+        if(ptr){
+            memcpy(temp, ptr, ptrSize);
+            delete [] ptr;
+        }
+        ptr = temp;
+        ptrSize += addedSize;
+        ptrBlockAmount = newPtrBlocks;
     }
-    c4string::c4string(char character) : ptrSize(1){
-        ptr = new char[ptrSize];
+    void c4string::resizeDown(size_t removedSize){
+        std::cout<<"start resizeing down from "<<ptrSize<<" to "<<ptrSize - removedSize<< "; block taking to this point: "<<ptrBlockAmount<<std::endl<<"ptr: ";
+        if(ptrSize == removedSize){
+            clear();
+            return;
+        }else if(ptrSize < removedSize)
+            throw std::runtime_error("Try to remove character outside of string");
+        size_t neededBlockSize = blockNeeded(ptrSize - removedSize);
+        if(neededBlockSize >= ptrBlockAmount){
+            std::cout<<"resizeing down not needed"<<std::endl;
+            ptrSize -= removedSize;
+            return;
+        }
+        std::cout<<"resizeing down needed; to: "<<neededBlockSize<<std::endl;
+        size_t newPtrBlocks = std::bit_ceil(neededBlockSize);
+        char* temp = new char[newPtrBlocks * BLOCKSIZE]; 
+        memcpy(temp, ptr, ptrSize - removedSize);
+        delete [] ptr;
+        ptr = temp;
+        ptrSize -= removedSize;
+        ptrBlockAmount = newPtrBlocks;
+    }
+    size_t c4string::blockNeeded(size_t newSize) const noexcept{
+        return (newSize + BLOCKSIZE - 1) / BLOCKSIZE;
+    }
+    c4string::c4string() : ptrSize(0), ptrBlockAmount(0), ptr(nullptr){}
+    c4string::c4string(size_t length) : ptrSize(length), ptrBlockAmount(std::bit_ceil(blockNeeded(length))), ptr(new char[ptrBlockAmount * BLOCKSIZE]){}
+    c4string::c4string(const char* text, size_t length) : c4string(length){
+        memcpy(ptr, text, length);
+    }
+    c4string::c4string(char character) : ptrSize(1), ptrBlockAmount(1), ptr(new char[BLOCKSIZE]){
         ptr[0] = character;
     }
-    c4string::c4string(const std::string& string) : ptrSize(string.length()){
-        ptr = new char[ptrSize];
-        const char* stringData = string.data();
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = stringData[i];
+    c4string::c4string(const std::string& string) : c4string(string.length()){
+        memcpy(ptr, string.data(), ptrSize);
     }
-    c4string::c4string(std::string&& string) : ptrSize(string.length()){
-        const char* text = string.data();
-        ptr = new char[ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = text[i];
+    c4string::c4string(std::string&& string) noexcept : c4string(string.length()){
+        memcpy(ptr, string.data(), ptrSize);
     }
-    c4string::c4string(std::string_view sv) : ptrSize(sv.length()){
-        ptr = new char[ptrSize];
-        const char* stringData = sv.data();
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = stringData[i];
+    c4string::c4string(std::string_view sv) : c4string(sv.length()){
+        memcpy(ptr, sv.data(), ptrSize);
     }
-    c4string::c4string(const c4string& string) : ptrSize(string.length()){
-        ptr = new char[ptrSize];
-        const char* stringData = string.data();
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = stringData[i];
+    c4string::c4string(const c4string& string) : c4string(string.length()){
+        memcpy(ptr, string.ptr, ptrSize);
     }
-    c4string::c4string(c4string&& string) : ptrSize(string.length()){
-        ptr = new char[ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = string.ptr[i];
+    c4string::c4string(c4string&& string) noexcept : ptr(string.ptr), ptrSize(string.ptrSize), ptrBlockAmount(string.ptrBlockAmount){
+        string.ptr = nullptr;
+        string.ptrSize = 0;
+        string.ptrBlockAmount = 0;
     }
     c4string::~c4string(){
-        if(ptr){
-            delete [] ptr;
-            ptr = nullptr;
-        }
+        delete [] ptr;
+        ptr = nullptr;
     }
-    c4string& c4string::operator=(const c4string& rhs){
-        ptrSize = rhs.length();
-        const char* rstring = rhs.data();
-        if(ptr)
-            delete [] ptr;
-        ptr = new char[ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = rstring[i];
+    c4string& c4string::operator=(const c4string& rhs) {
+        if (this == &rhs) 
+            return *this;
+        if (rhs.ptrSize > ptrBlockAmount * BLOCKSIZE) {
+            delete[] ptr;
+            ptrBlockAmount = std::bit_ceil(blockNeeded(rhs.ptrSize));
+            ptr = new char[ptrBlockAmount * BLOCKSIZE];
+        }
+        ptrSize = rhs.ptrSize;
+        memcpy(ptr, rhs.ptr, ptrSize);
         return *this;
     }
-    c4string& c4string::operator=(c4string&& rhs){
-        ptrSize = rhs.length();
-        if(ptr)
-            delete [] ptr;
-        ptr = new char[ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = rhs.ptr[i];
+    c4string& c4string::operator=(c4string&& rhs) {
+        if (this == &rhs) 
+            return *this;
+        delete[] ptr;
+        ptr = rhs.ptr;
+        ptrSize = rhs.ptrSize;
+        ptrBlockAmount = rhs.ptrBlockAmount;
+
+        rhs.ptr = nullptr;
+        rhs.ptrSize = 0;
+        rhs.ptrBlockAmount = 0;
         return *this;
     }
     c4string& c4string::operator=(const std::string& rhs){
-        ptrSize = rhs.length();
-        const char* rstring = rhs.data();
-        if(ptr)
-            delete [] ptr;
-        ptr = new char[ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = rstring[i];
+        size_t size = rhs.length();
+        if (size > ptrBlockAmount * BLOCKSIZE) {
+            delete[] ptr;
+            ptrBlockAmount = std::bit_ceil(blockNeeded(size));
+            ptr = new char[ptrBlockAmount * BLOCKSIZE];
+        }
+        ptrSize = size;
+        memcpy(ptr, rhs.data(), size);
         return *this;
     }
     c4string& c4string::operator=(std::string&& rhs){
-        ptrSize = rhs.length();
-        if(ptr)
-            delete [] ptr;
-        const char* text = rhs.data();
-        ptr = new char[ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            ptr[i] = text[i];
+        size_t size = rhs.length();
+        if (size > ptrBlockAmount * BLOCKSIZE) {
+            delete[] ptr;
+            ptrBlockAmount = std::bit_ceil(blockNeeded(size));
+            ptr = new char[ptrBlockAmount * BLOCKSIZE];
+        }
+        ptrSize = size;
+        memcpy(ptr, rhs.data(), size);
         return *this;
     }
     c4string& c4string::operator=(char character){
-        ptrSize = 1;
-        if(ptr)
-            delete [] ptr;
-        ptr = new char[ptrSize];
+        delete [] ptr;
+        ptr = new char[BLOCKSIZE];
         ptr[0] = character;
+        ptrSize = 1;
+        ptrBlockAmount = 1;
         return *this;
     }
     c4string c4string::operator+(const c4string& rhs) const{
         size_t size = ptrSize + rhs.ptrSize;
-        char* text = new char[size];
-        for(size_t i = 0; i < ptrSize; i++)
-            text[i] = ptr[i];
-        for(size_t i = 0; i < rhs.ptrSize; i++)
-            text[ptrSize + i] = rhs.ptr[i];
-        return c4string(text, size);
+        c4string result(size);
+        memcpy(result.ptr, ptr, ptrSize);
+        memcpy(result.ptr + ptrSize, rhs.ptr, rhs.ptrSize);
+        return result;
     }
     c4string c4string::operator+(const std::string& rhs) const{
         size_t rsize = rhs.length();
-        const char* rtext = rhs.data();
         size_t size = ptrSize + rsize;
-        char* text = new char[size];
-        for(size_t i = 0; i < ptrSize; i++)
-            text[i] = ptr[i];
-        for(size_t i = 0; i < rsize; i++)
-            text[ptrSize + i] = rtext[i];
-        return c4string(text, size);
+        c4string result(size);
+        memcpy(result.ptr, ptr, ptrSize);
+        memcpy(result.ptr + ptrSize, rhs.data(), rsize);
+        return result;
     }
     c4string c4string::operator+(char rhs) const{
         size_t size = ptrSize + 1;
-        char* text = new char[size];
-        for(size_t i = 0; i < ptrSize; i++)
-            text[i] = ptr[i];
-        text[ptrSize] = rhs;
-        return c4string(text, size);
+        c4string result(size);
+        memcpy(result.ptr, ptr, ptrSize);
+        result.ptr[ptrSize] = rhs;
+        return result;
     }
     c4string& c4string::operator+=(const c4string& rhs){
         if(!rhs.ptr)
             return *this;
-        char* temp = new char[ptrSize + rhs.ptrSize];
-        for(size_t i = 0; i < ptrSize; i++)
-            temp[i] = ptr[i];
-        for(size_t i = 0; i < rhs.ptrSize; i++)
-            temp[ptrSize + i] = rhs.ptr[i];
-        ptrSize += rhs.ptrSize;
-        if(ptr)
-            delete [] ptr;
-        ptr = temp;
+        size_t oldSize = ptrSize;
+        resizeUp(rhs.ptrSize);
+        memcpy(ptr + oldSize, rhs.ptr, rhs.ptrSize);
         return *this;
     }
     c4string& c4string::operator+=(const std::string& rhs){
         if(rhs.empty())
             return *this;
-        size_t rsize = rhs.length();
-        const char* rtext = rhs.data();
-        char* temp = new char[ptrSize + rsize];
-        for(size_t i = 0; i < ptrSize; i++)
-            temp[i] = ptr[i];
-        for(size_t i = 0; i < rsize; i++)
-            temp[ptrSize + i] = rtext[i];
-        ptrSize += rsize;
-        if(ptr)
-            delete [] ptr;
-        ptr = temp;
+        size_t oldSize = ptrSize;
+        size_t rhsSize = rhs.length();
+        resizeUp(rhsSize);
+        memcpy(ptr + oldSize, rhs.data(), rhsSize);
         return *this;
     }
     c4string& c4string::operator+=(char rhs){
-        char* temp = new char[++ptrSize];
-        for(size_t i = 0; i < ptrSize - 1; i++)
-            temp[i] = ptr[i];
-        temp[ptrSize - 1] = rhs;
-        if(ptr)
-            delete [] ptr;
-        ptr = temp;
+        size_t oldSize = ptrSize;
+        resizeUp(1);
+        ptr[oldSize] = rhs;
         return *this;
     }
     c4string& c4string::append(const c4string& rhs){
@@ -176,28 +190,17 @@ namespace c4game {
         *this += rhs;
         return *this;
     }
-    void c4string::clear(){
-        if(ptr){
-            delete [] ptr;
-            ptr = nullptr;
-        }
+    void c4string::clear() noexcept{
+        delete [] ptr;
+        ptr = nullptr;
         ptrSize = 0;
+        ptrBlockAmount = 0;
     }
-    bool c4string::empty(){
-        return ptrSize == 0;
-    }
-    c4string& c4string::erase(size_t index, size_t amount){
+    c4string& c4string::erase(size_t index, size_t amount) noexcept(false){
         if(index + amount > ptrSize)
             throw std::runtime_error("Try to erase character outside of string");
-        char* temp = new char[ptrSize - amount];
-        for(size_t i = 0; i < index; i++)
-            temp[i] = ptr[i];
-        for(size_t i = index; i < ptrSize - amount; i++)
-            temp[i] = ptr[amount + i];
-        if(ptr)
-            delete [] ptr;
-        ptr = temp;
-        ptrSize -= amount;
+        memmove(ptr + index, ptr + index + amount, ptrSize - index - amount);
+        resizeDown(amount);
         return *this;
     }
     c4string& c4string::setBGColor(colors::BGColors color){
@@ -231,23 +234,21 @@ namespace c4game {
     }
     c4string operator+(const std::string& lhs, const c4string& rhs){
         size_t lsize = lhs.length();
-        const char* ltext = lhs.data();
-        size_t size = lsize  + rhs.ptrSize;
-        char* text = new char[size];
-        for(size_t i = 0; i < lsize; i++)
-            text[i] = ltext[i];
-        for(size_t i = 0; i < rhs.ptrSize; i++)
-            text[lsize + i] = rhs.ptr[i];
-        return c4string(text, size);
+        size_t rsize = rhs.ptrSize;
+        size_t size = lsize + rsize;
+        c4string result(size);
+        memcpy(result.ptr, lhs.data(), lsize);
+        memcpy(result.ptr + lsize, rhs.ptr, rsize);
+        return result;
     }
     
     c4string operator+(char lhs, const c4string& rhs){
-        size_t size = rhs.ptrSize + 1;
-        char* text = new char[size];
-        text[0] = lhs;
-        for(size_t i = 1; i < size; i++)
-            text[i] = rhs.ptr[i - 1];
-        return c4string(text, size);
+        size_t rsize = rhs.ptrSize;
+        size_t size = rsize + 1;
+        c4string result(size);
+        result.ptr[0] = lhs;
+        memcpy(result.ptr + 1, rhs.ptr, rsize);
+        return result;
     }
     std::ostream& operator<<(std::ostream& os, const c4string& str){
         os.write(str.ptr, str.ptrSize);

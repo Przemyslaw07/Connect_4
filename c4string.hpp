@@ -1,6 +1,12 @@
 #pragma once
 
+#include <cstddef>
+#include <cstring>
 #include <string>
+#include <string_view>
+#include <bit>
+#include <stdexcept>
+#include <iosfwd>
 
 //Forward declarations
 namespace c4game {
@@ -13,29 +19,31 @@ namespace c4game {
 namespace c4game {
     class c4string {
         private:
-            //static constexpr size_t BLOCK = 64;
+            static constexpr size_t BLOCKSIZE = 64;
             char* ptr;
             size_t ptrSize;
-            //size_t ptrBlockAmount;
+            size_t ptrBlockAmount;
+            void resizeUp(size_t addedSize);
+            void resizeDown(size_t removedSize);
+            size_t blockNeeded(size_t newSize) const noexcept;
         public:
             c4string();
+            c4string(size_t length);
             c4string(const char* text, size_t length);
             template<size_t N>
-            c4string(const char (&text)[N]) : ptrSize(N - 1){
-                ptr = new char[ptrSize];
-                for(size_t i = 0; i < ptrSize; i++)
-                    ptr[i] = text[i];
+            c4string(const char (&text)[N]) : c4string(N - 1){
+                memcpy(ptr, text, ptrSize);
             }
             c4string(char character);
             c4string(const std::string& string);
-            c4string(std::string&& string);
+            c4string(std::string&& string) noexcept;
             c4string(std::string_view sv);
             c4string(const c4string& string);
-            c4string(c4string&& string);
+            c4string(c4string&& string) noexcept;
             ~c4string();
 
-            inline const char* data() const noexcept{ return (ptr ? ptr : nullptr); }
-            inline char* data() noexcept{ return (ptr ? ptr : nullptr); }
+            inline const char* data() const noexcept{ return ptr; }
+            inline char* data() noexcept{ return ptr; }
 
             c4string& operator=(const c4string& rhs);
             c4string& operator=(c4string&& rhs);
@@ -43,12 +51,14 @@ namespace c4game {
             c4string& operator=(std::string&& rhs);
             template<size_t N>
             c4string& operator=(const char (&text)[N]){
-                ptrSize = N - 1;
-                if(ptr)
-                    delete [] ptr;
-                ptr = new char[ptrSize];
-                for(size_t i = 0; i < ptrSize; i++)
-                    ptr[i] = text[i];
+                size_t size = N - 1;
+                if (size > ptrBlockAmount * BLOCKSIZE) {
+                    delete[] ptr;
+                    ptrBlockAmount = std::bit_ceil(blockNeeded(size));
+                    ptr = new char[ptrBlockAmount * BLOCKSIZE];
+                }
+                ptrSize = size;
+                memcpy(ptr, text, size);
                 return *this;
             }
             c4string& operator=(char character);
@@ -57,13 +67,12 @@ namespace c4game {
             c4string operator+(const std::string& rhs) const;
             template<size_t N>
             c4string operator+(const char (&rhs)[N]) const{
-                size_t size = ptrSize + N - 1;
-                char* text = new char[size];
-                for(size_t i = 0; i < ptrSize; i++)
-                    text[i] = ptr[i];
-                for(size_t i = 0; i < N - 1; i++)
-                    text[ptrSize + i] = rhs[i];
-                return c4string(text, size);
+                size_t rsize = N - 1;
+                size_t size = ptrSize + rsize;
+                c4string result(size);
+                memcpy(result.ptr, ptr, ptrSize);
+                memcpy(result.ptr + ptrSize, rhs, rsize);
+                return result;
             }
             c4string operator+(char rhs) const;
 
@@ -71,17 +80,12 @@ namespace c4game {
             c4string& operator+=(const std::string& rhs);
             template<size_t N>
             c4string& operator+=(const char (&rhs)[N]){
-                if(N - 1 == 0)
+                size_t rhsSize = N - 1;
+                if(rhsSize == 0)
                     return *this;
-                char* temp = new char[ptrSize + N - 1];
-                for(size_t i = 0; i < ptrSize; i++)
-                    temp[i] = ptr[i];
-                for(size_t i = 0; i < N - 1; i++)
-                    temp[ptrSize + i] = rhs[i];
-                ptrSize += N - 1;
-                if(ptr)
-                    delete [] ptr;
-                ptr = temp;
+                size_t oldSize = ptrSize;
+                resizeUp(rhsSize);
+                memcpy(ptr + oldSize, rhs, rhsSize);
                 return *this;
             }
             c4string& operator+=(char rhs);
@@ -89,7 +93,7 @@ namespace c4game {
             c4string& append(const c4string& rhs);
             c4string& append(const std::string& rhs);
             template<size_t N>
-            c4string& append(const char rhs[N]){
+            c4string& append(const char (&rhs)[N]){
                 *this += rhs;
                 return *this;
             }
@@ -97,23 +101,24 @@ namespace c4game {
 
             friend c4string operator+(const std::string& lhs, const c4string& rhs);
             template<size_t N>
-            friend c4string operator+(const char lhs[N], const c4string& rhs){
-                size_t size = N - 1  + rhs.ptrSize;
-                char* text = new char[size];
-                for(size_t i = 0; i < N - 1; i++)
-                    text[i] = lhs[i];
-                for(size_t i = 0; i < rhs.ptrSize; i++)
-                    text[N - 1 + i] = rhs.ptr[i];
-                return c4string(text, size);
+            friend c4string operator+(const char (&lhs)[N], const c4string& rhs){
+                size_t lsize = N - 1;
+                size_t rsize = rhs.ptrSize;
+                size_t size = lsize + rsize;
+                c4string result(size);
+                memcpy(result.ptr, lhs, lsize);
+                memcpy(result.ptr + lsize, rhs.ptr, rsize);
+                return result;
             }
             friend c4string operator+(char lhs, const c4string& rhs);
             friend std::ostream& operator<<(std::ostream& os, const c4string& s);
             friend std::istream& operator>>(std::istream& is, c4string& s);
             
-            void clear();
-            bool empty();
-            c4string& erase(size_t index, size_t amount = 1);
+            void clear() noexcept;
+            inline bool empty() const noexcept{ return ptrSize == 0; }
+            c4string& erase(size_t index, size_t amount = 1) noexcept(false);
             inline size_t length() const noexcept{ return ptrSize; }
+            inline size_t size() const noexcept{ return ptrSize; }
 
             c4string& setBGColor(colors::BGColors color);
             c4string& setTextColor(colors::TextColors color);
