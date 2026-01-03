@@ -20,9 +20,17 @@ namespace c4game {
     class c4string {
         private:
             static constexpr size_t BLOCKSIZE = 64;
-            char* ptr;
+            static constexpr size_t SSOSIZE = 22;
+            union
+            {
+                char sso[SSOSIZE];
+                struct {
+                    char* ptr;
+                    size_t ptrBlockAmount;
+                } heap;
+            };
+            bool isSSO;
             size_t ptrSize;
-            size_t ptrBlockAmount;
             void resizeUp(size_t addedSize);
             void resizeDown(size_t removedSize);
             size_t blockNeeded(size_t newSize) const noexcept;
@@ -32,7 +40,7 @@ namespace c4game {
             c4string(const char* text, size_t length);
             template<size_t N>
             c4string(const char (&text)[N]) : c4string(N - 1){
-                memcpy(ptr, text, ptrSize);
+                memcpy(data(), text, ptrSize);
             }
             c4string(char character);
             c4string(const std::string& string);
@@ -42,26 +50,36 @@ namespace c4game {
             c4string(c4string&& string) noexcept;
             ~c4string();
 
-            inline const char* data() const noexcept{ return ptr; }
-            inline char* data() noexcept{ return ptr; }
+            inline const char* data() const noexcept{ return isSSO ? sso : heap.ptr; }
+            inline char* data() noexcept{ return isSSO ? sso : heap.ptr; }
 
             c4string& operator=(const c4string& rhs);
             c4string& operator=(c4string&& rhs);
             c4string& operator=(const std::string& rhs);
             c4string& operator=(std::string&& rhs);
             template<size_t N>
-            c4string& operator=(const char (&text)[N]){
+            c4string& operator=(const char (&rhs)[N]){
                 size_t size = N - 1;
-                if (size > ptrBlockAmount * BLOCKSIZE) {
-                    delete[] ptr;
-                    ptrBlockAmount = std::bit_ceil(blockNeeded(size));
-                    ptr = new char[ptrBlockAmount * BLOCKSIZE];
-                }
                 ptrSize = size;
-                memcpy(ptr, text, size);
+                if(size <= SSOSIZE){
+                    memcpy(sso, rhs, size);
+                    isSSO = true;
+                    return *this;
+                }
+                if(isSSO){
+                    heap.ptr = nullptr;
+                    heap.ptrBlockAmount = 0;
+                    isSSO = false;
+                }
+                if (size > heap.ptrBlockAmount * BLOCKSIZE) {
+                    delete[] heap.ptr;
+                    heap.ptrBlockAmount = std::bit_ceil(blockNeeded(size));
+                    heap.ptr = new char[heap.ptrBlockAmount * BLOCKSIZE];
+                }
+                memcpy(heap.ptr, rhs, size);
                 return *this;
             }
-            c4string& operator=(char character);
+            c4string& operator=(char rhs);
 
             c4string operator+(const c4string& rhs) const;
             c4string operator+(const std::string& rhs) const;
@@ -70,8 +88,8 @@ namespace c4game {
                 size_t rsize = N - 1;
                 size_t size = ptrSize + rsize;
                 c4string result(size);
-                memcpy(result.ptr, ptr, ptrSize);
-                memcpy(result.ptr + ptrSize, rhs, rsize);
+                memcpy(result.data(), data(), ptrSize);
+                memcpy(result.data() + ptrSize, rhs, rsize);
                 return result;
             }
             c4string operator+(char rhs) const;
@@ -85,11 +103,19 @@ namespace c4game {
                     return *this;
                 size_t oldSize = ptrSize;
                 resizeUp(rhsSize);
-                memcpy(ptr + oldSize, rhs, rhsSize);
+                memcpy(data() + oldSize, rhs, rhsSize);
                 return *this;
             }
             c4string& operator+=(char rhs);
+            inline bool operator==(const c4string& rhs) const noexcept{ return compare(rhs) == 0; }
+            inline bool operator!=(const c4string& rhs) const noexcept{ return compare(rhs) != 0; }
+            inline bool operator>(const c4string& rhs) const noexcept{ return compare(rhs) > 0; }
+            inline bool operator<(const c4string& rhs) const noexcept{ return compare(rhs) < 0; }
+            inline bool operator>=(const c4string& rhs) const noexcept{ return compare(rhs) >= 0; }
+            inline bool operator<=(const c4string& rhs) const noexcept{ return compare(rhs) <= 0; }
 
+            inline char operator[](size_t index) const{ return at(index); }
+            inline char& operator[](size_t index){  return at(index); }
             c4string& append(const c4string& rhs);
             c4string& append(const std::string& rhs);
             template<size_t N>
@@ -98,6 +124,18 @@ namespace c4game {
                 return *this;
             }
             c4string& push_back(char rhs);
+            int compare(const c4string& rhs) const noexcept;
+            inline char at(size_t index) const{
+                if(index >= ptrSize)
+                    throw(std::out_of_range("c4string: index out of range"));
+                return data()[index]; 
+            }
+            inline char& at(size_t index){
+                if(index >= ptrSize)
+                    throw(std::out_of_range("c4string: index out of range"));
+                return data()[index]; 
+                }
+            inline std::string to_std_string() const { return std::string(data(), ptrSize); }
 
             friend c4string operator+(const std::string& lhs, const c4string& rhs);
             template<size_t N>
@@ -106,8 +144,8 @@ namespace c4game {
                 size_t rsize = rhs.ptrSize;
                 size_t size = lsize + rsize;
                 c4string result(size);
-                memcpy(result.ptr, lhs, lsize);
-                memcpy(result.ptr + lsize, rhs.ptr, rsize);
+                memcpy(result.data(), lhs, lsize);
+                memcpy(result.data() + lsize, rhs.data(), rsize);
                 return result;
             }
             friend c4string operator+(char lhs, const c4string& rhs);

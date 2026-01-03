@@ -5,162 +5,229 @@
 
 namespace c4game {
     void c4string::resizeUp(size_t addedSize){
-        std::cout<<"start resizeing up from "<<ptrSize<<" to "<<ptrSize + addedSize<< "; block taking to this point: "<<ptrBlockAmount<<std::endl<<"ptr: ";
-        std::cout.write(ptr, ptrSize) << std::endl;
-        size_t neededBlockSize = blockNeeded(ptrSize + addedSize);
-        if(neededBlockSize <= ptrBlockAmount){
-            std::cout<<"resizeing up not needed"<<std::endl;
-            ptrSize += addedSize;
-            return;
+        ptrSize += addedSize;
+        if(isSSO){
+            if(ptrSize <= SSOSIZE)
+                return;
+            char* temp = sso;
+            heap.ptrBlockAmount = 1;
+            heap.ptr = new char[BLOCKSIZE];
+            memcpy(heap.ptr, temp, ptrSize - addedSize);
+            isSSO = false;
         }
-        std::cout<<"resizeing up needed; to: "<<neededBlockSize<<std::endl;
+        size_t neededBlockSize = blockNeeded(ptrSize);
+        if(neededBlockSize <= heap.ptrBlockAmount)
+            return;
         size_t newPtrBlocks = std::bit_ceil(neededBlockSize);
         char* temp = new char[newPtrBlocks * BLOCKSIZE]; 
-        if(ptr){
-            memcpy(temp, ptr, ptrSize);
-            delete [] ptr;
+        if(heap.ptr){
+            memcpy(temp, heap.ptr, ptrSize - addedSize);
+            delete []heap. ptr;
         }
-        ptr = temp;
-        ptrSize += addedSize;
-        ptrBlockAmount = newPtrBlocks;
+        heap.ptr = temp;
+        heap.ptrBlockAmount = newPtrBlocks;
     }
     void c4string::resizeDown(size_t removedSize){
-        std::cout<<"start resizeing down from "<<ptrSize<<" to "<<ptrSize - removedSize<< "; block taking to this point: "<<ptrBlockAmount<<std::endl<<"ptr: ";
         if(ptrSize == removedSize){
             clear();
             return;
         }else if(ptrSize < removedSize)
-            throw std::runtime_error("Try to remove character outside of string");
-        size_t neededBlockSize = blockNeeded(ptrSize - removedSize);
-        if(neededBlockSize >= ptrBlockAmount){
-            std::cout<<"resizeing down not needed"<<std::endl;
-            ptrSize -= removedSize;
+            throw std::out_of_range("Try to remove character outside of string");
+        ptrSize -= removedSize;
+        if(isSSO)
+            return;
+        if(ptrSize <= SSOSIZE){
+            char* temp = heap.ptr;
+            heap.ptr = nullptr;
+            memcpy(sso, temp, ptrSize);
+            delete [] temp;
+            isSSO = true;
             return;
         }
-        std::cout<<"resizeing down needed; to: "<<neededBlockSize<<std::endl;
+        size_t neededBlockSize = blockNeeded(ptrSize);
+        if(neededBlockSize >= heap.ptrBlockAmount)
+            return;
         size_t newPtrBlocks = std::bit_ceil(neededBlockSize);
         char* temp = new char[newPtrBlocks * BLOCKSIZE]; 
-        memcpy(temp, ptr, ptrSize - removedSize);
-        delete [] ptr;
-        ptr = temp;
-        ptrSize -= removedSize;
-        ptrBlockAmount = newPtrBlocks;
+        memcpy(temp, heap.ptr, ptrSize);
+        delete [] heap.ptr;
+        heap.ptr = temp;
+        heap.ptrBlockAmount = newPtrBlocks;
     }
     size_t c4string::blockNeeded(size_t newSize) const noexcept{
         return (newSize + BLOCKSIZE - 1) / BLOCKSIZE;
     }
-    c4string::c4string() : ptrSize(0), ptrBlockAmount(0), ptr(nullptr){}
-    c4string::c4string(size_t length) : ptrSize(length), ptrBlockAmount(std::bit_ceil(blockNeeded(length))), ptr(new char[ptrBlockAmount * BLOCKSIZE]){}
-    c4string::c4string(const char* text, size_t length) : c4string(length){
-        memcpy(ptr, text, length);
+    c4string::c4string() : ptrSize(0), isSSO(true){}
+    c4string::c4string(size_t length) : ptrSize(length){
+        if(length <= SSOSIZE){
+            isSSO = true;
+            return;
+        }
+        isSSO = false;
+        heap.ptrBlockAmount = std::bit_ceil(blockNeeded(length));
+        heap.ptr = new char[heap.ptrBlockAmount * BLOCKSIZE];
     }
-    c4string::c4string(char character) : ptrSize(1), ptrBlockAmount(1), ptr(new char[BLOCKSIZE]){
-        ptr[0] = character;
+    c4string::c4string(const char* text, size_t length) : c4string(length){
+        memcpy(data(), text, length);
+    }
+    c4string::c4string(char character) : ptrSize(1), isSSO(true){
+        data()[0] = character;
     }
     c4string::c4string(const std::string& string) : c4string(string.length()){
-        memcpy(ptr, string.data(), ptrSize);
+        memcpy(data(), string.data(), ptrSize);
     }
     c4string::c4string(std::string&& string) noexcept : c4string(string.length()){
-        memcpy(ptr, string.data(), ptrSize);
+        memcpy(data(), string.data(), ptrSize);
     }
     c4string::c4string(std::string_view sv) : c4string(sv.length()){
-        memcpy(ptr, sv.data(), ptrSize);
+        memcpy(data(), sv.data(), ptrSize);
     }
     c4string::c4string(const c4string& string) : c4string(string.length()){
-        memcpy(ptr, string.ptr, ptrSize);
+        memcpy(data(), string.data(), ptrSize);
     }
-    c4string::c4string(c4string&& string) noexcept : ptr(string.ptr), ptrSize(string.ptrSize), ptrBlockAmount(string.ptrBlockAmount){
-        string.ptr = nullptr;
+    c4string::c4string(c4string&& string) noexcept : ptrSize(string.ptrSize), isSSO(string.isSSO){
         string.ptrSize = 0;
-        string.ptrBlockAmount = 0;
+        if(isSSO)
+            memcpy(sso, string.sso, ptrSize);
+        else{
+            heap.ptr = string.heap.ptr; 
+            heap.ptrBlockAmount = string.heap.ptrBlockAmount; 
+            string.heap.ptr = nullptr; 
+            string.heap.ptrBlockAmount = 0;
+        }
+        string.isSSO = true;
+        string.ptrSize = 0;
     }
     c4string::~c4string(){
-        delete [] ptr;
-        ptr = nullptr;
+        if(!isSSO){
+            delete [] heap.ptr;
+            heap.ptr = nullptr;
+        }
     }
     c4string& c4string::operator=(const c4string& rhs) {
         if (this == &rhs) 
             return *this;
-        if (rhs.ptrSize > ptrBlockAmount * BLOCKSIZE) {
-            delete[] ptr;
-            ptrBlockAmount = std::bit_ceil(blockNeeded(rhs.ptrSize));
-            ptr = new char[ptrBlockAmount * BLOCKSIZE];
+        if(rhs.isSSO && !isSSO){
+            delete[] heap.ptr;
+            isSSO = rhs.isSSO;
+        }
+        if(!rhs.isSSO && isSSO){
+            heap.ptr = nullptr;
+            heap.ptrBlockAmount = 0;
+            isSSO = rhs.isSSO;
+        }
+        if (!rhs.isSSO && rhs.ptrSize > heap.ptrBlockAmount * BLOCKSIZE) {
+            delete[] heap.ptr;
+            heap.ptrBlockAmount = std::bit_ceil(blockNeeded(rhs.ptrSize));
+            heap.ptr = new char[heap.ptrBlockAmount * BLOCKSIZE];
         }
         ptrSize = rhs.ptrSize;
-        memcpy(ptr, rhs.ptr, ptrSize);
+        memcpy(data(), rhs.data(), ptrSize);
         return *this;
     }
     c4string& c4string::operator=(c4string&& rhs) {
         if (this == &rhs) 
             return *this;
-        delete[] ptr;
-        ptr = rhs.ptr;
+        if(rhs.isSSO && !isSSO){
+            delete[] heap.ptr;
+            isSSO = rhs.isSSO;
+        }
+        if(!rhs.isSSO && isSSO){
+            heap.ptr = nullptr;
+            heap.ptrBlockAmount = 0;
+            isSSO = rhs.isSSO;
+        }
         ptrSize = rhs.ptrSize;
-        ptrBlockAmount = rhs.ptrBlockAmount;
-
-        rhs.ptr = nullptr;
+        if(rhs.isSSO)
+            memcpy(sso, rhs.sso, ptrSize);
+        else{
+            delete[] heap.ptr;
+            heap.ptr = rhs.heap.ptr;
+            heap.ptrBlockAmount = rhs.heap.ptrBlockAmount;
+            rhs.heap.ptr = nullptr;
+            rhs.heap.ptrBlockAmount = 0;
+        }
         rhs.ptrSize = 0;
-        rhs.ptrBlockAmount = 0;
         return *this;
     }
     c4string& c4string::operator=(const std::string& rhs){
         size_t size = rhs.length();
-        if (size > ptrBlockAmount * BLOCKSIZE) {
-            delete[] ptr;
-            ptrBlockAmount = std::bit_ceil(blockNeeded(size));
-            ptr = new char[ptrBlockAmount * BLOCKSIZE];
-        }
         ptrSize = size;
-        memcpy(ptr, rhs.data(), size);
+        if(size <= SSOSIZE){
+            memcpy(sso, rhs.data(), size);
+            isSSO = true;
+            return *this;
+        }
+        if(isSSO){
+            heap.ptr = nullptr;
+            heap.ptrBlockAmount = 0;
+            isSSO = false;
+        }
+        if (size > heap.ptrBlockAmount * BLOCKSIZE) {
+            delete[] heap.ptr;
+            heap.ptrBlockAmount = std::bit_ceil(blockNeeded(size));
+            heap.ptr = new char[heap.ptrBlockAmount * BLOCKSIZE];
+        }
+        memcpy(heap.ptr, rhs.data(), size);
         return *this;
     }
     c4string& c4string::operator=(std::string&& rhs){
         size_t size = rhs.length();
-        if (size > ptrBlockAmount * BLOCKSIZE) {
-            delete[] ptr;
-            ptrBlockAmount = std::bit_ceil(blockNeeded(size));
-            ptr = new char[ptrBlockAmount * BLOCKSIZE];
-        }
         ptrSize = size;
-        memcpy(ptr, rhs.data(), size);
+        if(size <= SSOSIZE){
+            memcpy(sso, rhs.data(), size);
+            isSSO = true;
+            return *this;
+        }
+        if(isSSO){
+            heap.ptr = nullptr;
+            heap.ptrBlockAmount = 0;
+            isSSO = false;
+        }
+        if (size > heap.ptrBlockAmount * BLOCKSIZE) {
+            delete[] heap.ptr;
+            heap.ptrBlockAmount = std::bit_ceil(blockNeeded(size));
+            heap.ptr = new char[heap.ptrBlockAmount * BLOCKSIZE];
+        }
+        memcpy(heap.ptr, rhs.data(), size);
         return *this;
     }
-    c4string& c4string::operator=(char character){
-        delete [] ptr;
-        ptr = new char[BLOCKSIZE];
-        ptr[0] = character;
+    c4string& c4string::operator=(char rhs){
+        if(!isSSO)
+            delete [] heap.ptr;
+        sso[0] = rhs;
         ptrSize = 1;
-        ptrBlockAmount = 1;
+        isSSO = true;
         return *this;
     }
     c4string c4string::operator+(const c4string& rhs) const{
         size_t size = ptrSize + rhs.ptrSize;
         c4string result(size);
-        memcpy(result.ptr, ptr, ptrSize);
-        memcpy(result.ptr + ptrSize, rhs.ptr, rhs.ptrSize);
+        memcpy(result.data(), data(), ptrSize);
+        memcpy(result.data() + ptrSize, rhs.data(), rhs.ptrSize);
         return result;
     }
     c4string c4string::operator+(const std::string& rhs) const{
         size_t rsize = rhs.length();
         size_t size = ptrSize + rsize;
         c4string result(size);
-        memcpy(result.ptr, ptr, ptrSize);
-        memcpy(result.ptr + ptrSize, rhs.data(), rsize);
+        memcpy(result.data(), data(), ptrSize);
+        memcpy(result.data() + ptrSize, rhs.data(), rsize);
         return result;
     }
     c4string c4string::operator+(char rhs) const{
         size_t size = ptrSize + 1;
         c4string result(size);
-        memcpy(result.ptr, ptr, ptrSize);
-        result.ptr[ptrSize] = rhs;
+        memcpy(result.data(), data(), ptrSize);
+        result.data()[ptrSize] = rhs;
         return result;
     }
     c4string& c4string::operator+=(const c4string& rhs){
-        if(!rhs.ptr)
+        if(rhs.ptrSize == 0)
             return *this;
         size_t oldSize = ptrSize;
         resizeUp(rhs.ptrSize);
-        memcpy(ptr + oldSize, rhs.ptr, rhs.ptrSize);
+        memcpy(data() + oldSize, rhs.data(), rhs.ptrSize);
         return *this;
     }
     c4string& c4string::operator+=(const std::string& rhs){
@@ -169,13 +236,13 @@ namespace c4game {
         size_t oldSize = ptrSize;
         size_t rhsSize = rhs.length();
         resizeUp(rhsSize);
-        memcpy(ptr + oldSize, rhs.data(), rhsSize);
+        memcpy(data() + oldSize, rhs.data(), rhsSize);
         return *this;
     }
     c4string& c4string::operator+=(char rhs){
         size_t oldSize = ptrSize;
         resizeUp(1);
-        ptr[oldSize] = rhs;
+        data()[oldSize] = rhs;
         return *this;
     }
     c4string& c4string::append(const c4string& rhs){
@@ -190,16 +257,30 @@ namespace c4game {
         *this += rhs;
         return *this;
     }
+    int c4string::compare(const c4string& rhs) const noexcept{
+        size_t min = (ptrSize <= rhs.ptrSize ? ptrSize : rhs.ptrSize);
+        if(min > 0){
+             int result = memcmp(data(), rhs.data(), min); 
+             if (result != 0) 
+                return result; 
+        }
+        if (ptrSize < rhs.ptrSize) return -1; 
+        if (ptrSize > rhs.ptrSize) return 1;
+        return 0;
+    }
     void c4string::clear() noexcept{
-        delete [] ptr;
-        ptr = nullptr;
+        if(!isSSO){
+            delete [] heap.ptr;
+            isSSO = true;
+        }
         ptrSize = 0;
-        ptrBlockAmount = 0;
     }
     c4string& c4string::erase(size_t index, size_t amount) noexcept(false){
         if(index + amount > ptrSize)
-            throw std::runtime_error("Try to erase character outside of string");
-        memmove(ptr + index, ptr + index + amount, ptrSize - index - amount);
+            throw std::out_of_range("Try to erase character outside of string");
+        if(amount == 0)
+            return *this;
+        memmove(data() + index, data() + index + amount, ptrSize - index - amount);
         resizeDown(amount);
         return *this;
     }
@@ -237,8 +318,8 @@ namespace c4game {
         size_t rsize = rhs.ptrSize;
         size_t size = lsize + rsize;
         c4string result(size);
-        memcpy(result.ptr, lhs.data(), lsize);
-        memcpy(result.ptr + lsize, rhs.ptr, rsize);
+        memcpy(result.data(), lhs.data(), lsize);
+        memcpy(result.data() + lsize, rhs.data(), rsize);
         return result;
     }
     
@@ -246,12 +327,12 @@ namespace c4game {
         size_t rsize = rhs.ptrSize;
         size_t size = rsize + 1;
         c4string result(size);
-        result.ptr[0] = lhs;
-        memcpy(result.ptr + 1, rhs.ptr, rsize);
+        result.data()[0] = lhs;
+        memcpy(result.data() + 1, rhs.data(), rsize);
         return result;
     }
     std::ostream& operator<<(std::ostream& os, const c4string& str){
-        os.write(str.ptr, str.ptrSize);
+        os.write(str.data(), str.ptrSize);
         return os;
     }
     std::istream& operator>>(std::istream& is, c4string& str){
