@@ -21,81 +21,81 @@ namespace c4game{
         c4string getColorName(TextColors color){
             switch (color){
                 case TextColors::none:
-                    return c4string("None");
+                    return "None";
                 case TextColors::black:
-                    return c4string("Black");
+                    return "Black";
                 case TextColors::red:
-                    return c4string("Red");
+                    return "Red";
                 case TextColors::green:
-                    return c4string("Green");
+                    return "Green";
                 case TextColors::yellow:
-                    return c4string("Yellow");
+                    return "Yellow";
                 case TextColors::blue:
-                    return c4string("Blue");
+                    return "Blue";
                 case TextColors::magenta:
-                    return c4string("Magenta");
+                    return "Magenta";
                 case TextColors::cyan:
-                    return c4string("Cyan");
+                    return "Cyan";
                 case TextColors::white:
-                    return c4string("White");
+                    return "White";
                 case TextColors::bright_black:
-                    return c4string("Bright Black");
+                    return "Bright Black";
                 case TextColors::bright_red:
-                    return c4string("Bright Red");
+                    return "Bright Red";
                 case TextColors::bright_green:
-                    return c4string("Bright Green");
+                    return "Bright Green";
                 case TextColors::bright_yellow:
-                    return c4string("Bright Yellow");
+                    return "Bright Yellow";
                 case TextColors::bright_blue:
-                    return c4string("Bright Blue");
+                    return "Bright Blue";
                 case TextColors::bright_magenta:
-                    return c4string("Bright Magenta");
+                    return "Bright Magenta";
                 case TextColors::bright_cyan:
-                    return c4string("Bright Cyan");
+                    return "Bright Cyan";
                 case TextColors::bright_white:
-                    return c4string("Bright White");
+                    return "Bright White";
                 default:
-                    return c4string("");
+                    return "";
             }
         }
-        c4string getColorName(BGColors color){
+    c4string getColorName(BGColors color){
             switch (color){
                 case BGColors::none:
-                    return c4string("None");
+                    return "None";
                 case BGColors::black:
-                    return c4string("Black");
+                    return "Black";
                 case BGColors::red:
-                    return c4string("Red");
+                    return "Red";
                 case BGColors::green:
-                    return c4string("Green");
+                    return "Green";
                 case BGColors::yellow:
-                    return c4string("Yellow");
+                    return "Yellow";
                 case BGColors::blue:
-                    return c4string("Blue");
+                    return "Blue";
                 case BGColors::magenta:
-                    return c4string("Magenta");
+                    return "Magenta";
                 case BGColors::cyan:
-                    return c4string("Cyan");
+                    return "Cyan";
                 case BGColors::white:
-                    return c4string("White");
+                    return "White";
                 case BGColors::bright_black:
-                    return c4string("Bright Black");
+                    return "Bright Black";
                 case BGColors::bright_red:
-                    return c4string("Bright Red");
+                    return "Bright Red";
                 case BGColors::bright_green:
-                    return c4string("Bright Green");
+                    return "Bright Green";
                 case BGColors::bright_yellow:
-                    return c4string("Bright Yellow");
+                    return "Bright Yellow";
                 case BGColors::bright_blue:
-                    return c4string("Bright Blue");
+                    return "Bright Blue";
                 case BGColors::bright_magenta:
-                    return c4string("Bright Magenta");
+                    return "Bright Magenta";
                 case BGColors::bright_cyan:
-                    return c4string("Bright Cyan");
+                    return "Bright Cyan";
                 case BGColors::bright_white:
-                    return c4string("Bright White");
+                    return "Bright White";
                 default:
-                    return c4string("");
+                    return "";
             }
         }
     }

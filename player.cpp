@@ -18,23 +18,19 @@ namespace c4game{
 	}
 	//player
 	int Player::chooseCol(Board& board){
-		c4string message = "Select column from 1 to 7 where you want to drop your checker";
 		c4string errorMessage = "Selected column is full, please select another";
-		std::function<bool(terminalController::Keys)> condition = [&board](terminalController::Keys key) -> bool {
-			return (board.getNextEmpty(static_cast<int>(key) - 49) != -1);
-		};
-		std::vector<terminalController::KeysOptionWithCondition> option;
-		option.push_back(terminalController::KeysOptionWithCondition{
-			std::vector<terminalController::Keys>{terminalController::Keys::key_1, terminalController::Keys::key_2, terminalController::Keys::key_3, terminalController::Keys::key_4, terminalController::Keys::key_5, terminalController::Keys::key_6, terminalController::Keys::key_7},
-			c4string("Select column"), condition, &errorMessage});
-		option.push_back(terminalController::KeysOptionWithCondition{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("Exit game"), nullptr, nullptr});
+		std::function<bool(terminalController::Keys)> condition = [&board](terminalController::Keys key) -> bool { return (board.getNextEmpty(static_cast<int>(key) - 49) != -1); };
 
-		terminalController::Keys selectedKey = terminalController::input::getKeyOptionWithCondition(option, &message, false);
+		terminalController::Keys selectedKey = terminalController::input::getKeyOptionWithCondition({terminalController::KeysOptionWithCondition{
+			std::vector<terminalController::Keys>{terminalController::Keys::key_1, terminalController::Keys::key_2, terminalController::Keys::key_3, terminalController::Keys::key_4, terminalController::Keys::key_5, terminalController::Keys::key_6, terminalController::Keys::key_7}, "Select column", condition, &errorMessage},
+			terminalController::KeysOptionWithCondition{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("Exit game"), nullptr, nullptr}}, 
+			"Select column from 1 to 7 where you want to drop your checker", false);
+
 		if(selectedKey == terminalController::Keys::key_Esc) return 8;
 		return static_cast<int>(selectedKey) - 49;
 	}
 	c4string Player::getDifficultyName(){
-		return c4string{"Player"};
+		return "Player";
 	}
 	//very easy
 	int VeryEasyBot::chooseCol(Board& board){
@@ -60,7 +56,7 @@ namespace c4game{
 		return maxIndices.at(rand() % maxIndices.size());
 	}
 	c4string VeryEasyBot::getDifficultyName(){
-		return c4string{"Very Easy"};
+		return "Very Easy";
 	}
 	//easy
 	int EasyBot::chooseCol(Board& board){
@@ -120,7 +116,7 @@ namespace c4game{
 		return maxIndices.at(rand() % maxIndices.size());
 	}
 	c4string EasyBot::getDifficultyName(){
-		return c4string{"Easy"};
+		return "Easy";
 	}
 	//medium
 	int MediumBot::chooseCol(Board& board){
@@ -295,6 +291,6 @@ namespace c4game{
 		return maxIndices.at(rand() % maxIndices.size());
 	}
 	c4string MediumBot::getDifficultyName(){
-		return c4string{"Medium"};
+		return "Medium";
 	}
 }//namespace c4game

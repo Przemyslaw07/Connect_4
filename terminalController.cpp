@@ -41,14 +41,14 @@ namespace c4game{
         }
         c4string getKeyString(Keys key){
             if(key >= Keys::key_0 && key <= Keys::key_9)
-                return c4string("[" + c4string(static_cast<char>(key)) + "]");
+                return "[" + c4string(static_cast<char>(key)) + "]";
             if(key == Keys::key_Enter)
-                return c4string("[Enter]");
+                return "[Enter]";
             if(key == Keys::key_Esc)
-                return c4string("[Esc]");
+                return "[Esc]";
             if(key == Keys::key_Space)
-                return c4string("[Space]");
-            return c4string();
+                return "[Space]";
+            return "";
         }
         void outputKeysWithLabel (const std::vector<Keys>& keys, const c4string& label, c4string &keysText) {
             keysText.clear();
@@ -79,8 +79,6 @@ namespace c4game{
                     if(!keysText.empty())
                         keysText.erase(keysText.length() - 2, 2);
                     output::print(keysText);
-                    
-                    //outputKeysWithLabel(*acceptedKeys, nullptr, keysText);
                 }
                 Keys keyClicked;
                 while(true) {
