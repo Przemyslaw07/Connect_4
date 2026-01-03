@@ -29,8 +29,8 @@ namespace c4game {
                     size_t ptrBlockAmount;
                 } heap;
             };
-            bool isSSO;
             size_t ptrSize;
+            bool isSSO;
             void resizeUp(size_t addedSize);
             void resizeDown(size_t removedSize);
             size_t blockNeeded(size_t newSize) const noexcept;
@@ -150,7 +150,6 @@ namespace c4game {
             }
             friend c4string operator+(char lhs, const c4string& rhs);
             friend std::ostream& operator<<(std::ostream& os, const c4string& s);
-            friend std::istream& operator>>(std::istream& is, c4string& s);
             
             void clear() noexcept;
             inline bool empty() const noexcept{ return ptrSize == 0; }

@@ -7,16 +7,16 @@ namespace c4game{
         TextColors currentTextColor = TextColors::none;
         c4string setBGColor(BGColors color){
             currentBGColor = color;
-            return c4string("\x1B[" + to_string(static_cast<int>(color)) + "m");
+            return ("\x1B[" + to_string(static_cast<int>(color)) + "m");
         }        
         c4string setTextColor(TextColors color){
             currentTextColor = color;
-            return c4string("\x1B[" + to_string(static_cast<int>(color)) + "m");
+            return ("\x1B[" + to_string(static_cast<int>(color)) + "m");
         }
         c4string resetTerminalColors(){
             currentBGColor = BGColors::none;
             currentTextColor = TextColors::none;
-            return c4string("\x1B[0m");
+            return ("\x1B[0m");
         }
         c4string getColorName(TextColors color){
             switch (color){

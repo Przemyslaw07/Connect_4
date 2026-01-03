@@ -5,14 +5,15 @@
 
 namespace c4game {
     void c4string::resizeUp(size_t addedSize){
+        size_t oldSize = ptrSize;
         ptrSize += addedSize;
         if(isSSO){
             if(ptrSize <= SSOSIZE)
                 return;
-            char* temp = sso;
+            char* temp = new char[BLOCKSIZE];
+            memcpy(temp, sso, oldSize);
             heap.ptrBlockAmount = 1;
-            heap.ptr = new char[BLOCKSIZE];
-            memcpy(heap.ptr, temp, ptrSize - addedSize);
+            heap.ptr = temp;
             isSSO = false;
         }
         size_t neededBlockSize = blockNeeded(ptrSize);
@@ -21,7 +22,7 @@ namespace c4game {
         size_t newPtrBlocks = std::bit_ceil(neededBlockSize);
         char* temp = new char[newPtrBlocks * BLOCKSIZE]; 
         if(heap.ptr){
-            memcpy(temp, heap.ptr, ptrSize - addedSize);
+            memcpy(temp, heap.ptr, oldSize);
             delete []heap. ptr;
         }
         heap.ptr = temp;
@@ -302,9 +303,9 @@ namespace c4game {
     }
     c4string& c4string::addSpace(colors::BGColors color, bool keepOldColor){
         colors::BGColors oldColor = colors::currentBGColor;
-        *this += setBGColor(color) + ' ';
+        *this += colors::setBGColor(color) + ' ';
         if(keepOldColor)
-            *this += setBGColor(oldColor);
+            *this += colors::setBGColor(oldColor);
         return *this;
     }
     c4string& c4string::addSpace(colors::BGColors* color, bool keepOldColor){
@@ -335,55 +336,49 @@ namespace c4game {
         os.write(str.data(), str.ptrSize);
         return os;
     }
-    std::istream& operator>>(std::istream& is, c4string& str){
-        std::string temp;
-        is >> temp;
-        str = temp;
-        return is;
-    }
     c4string to_string(int value){
         char buf[32];
-        std::sprintf(buf, "%d", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%d", value);
+        return c4string(buf, amount);
     }
     c4string to_string(long value){
         char buf[32];
-        std::sprintf(buf, "%ld", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%ld", value);
+        return c4string(buf, amount);
     }
     c4string to_string(long long value){
         char buf[32];
-        std::sprintf(buf, "%lld", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%lld", value);
+        return c4string(buf, amount);
     }
     c4string to_string(unsigned value){
         char buf[32];
-        std::sprintf(buf, "%u", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%u", value);
+        return c4string(buf, amount);
     }
     c4string to_string(unsigned long value){
         char buf[32];
-        std::sprintf(buf, "%lu", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%lu", value);
+        return c4string(buf, amount);
     }
     c4string to_string(unsigned long long value){
         char buf[32];
-        std::sprintf(buf, "%llu", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%llu", value);
+        return c4string(buf, amount);
     }
     c4string to_string(float value){
         char buf[64];
-        std::sprintf(buf, "%f", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%f", value);
+        return c4string(buf, amount);
     }
     c4string to_string(double value){
         char buf[64];
-        std::sprintf(buf, "%f", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%f", value);
+        return c4string(buf, amount);
     }
     c4string to_string(long double value){
         char buf[64];
-        std::sprintf(buf, "%Lf", value);
-        return c4string(buf);
+        size_t amount = std::sprintf(buf, "%Lf", value);
+        return c4string(buf, amount);
     }
 }// namespace c4game

@@ -29,9 +29,9 @@ namespace c4game{
 		boardString.setBGColor(colors::BOARD_BGCOLOR);
 		for(int i = 0; i < 44; i++)
 			boardString.addSpace();
-		boardString.addBreakLine();
+		boardString.addBreakLine().addSpace();
 		for(int i = 0; i < 7; i++)
-			boardString.addSpace().setBGColor(colors::BGColors::bright_white).setTextColor(colors::TextColors::black).append("Col" + std::to_string(i + 1)).addSpace(colors::BOARD_BGCOLOR);
+			boardString.addSpace().setBGColor(colors::BGColors::bright_white).setTextColor(colors::TextColors::black).append("Col" + to_string(i + 1)).addSpace(colors::BOARD_BGCOLOR);
 		boardString.addSpace().addBreakLine();
 		for(int ty = 0; ty < 6; ty++){
 			for(int i2 = 0; i2 < 44; i2++)
@@ -72,7 +72,8 @@ namespace c4game{
 		return checkBoard(checker, Coordinates{x, y});
 	}
     Checkers Board::getChecker(Coordinates coordinates) const { 
-		assert((coordinates.x >= 0 && coordinates.y >= 0 && coordinates.x < BOARD_SIZE.x && coordinates.y < BOARD_SIZE.y) && "Coordinates out of scope");
+		if(!(coordinates.x >= 0 && coordinates.y >= 0 && coordinates.x < BOARD_SIZE.x && coordinates.y < BOARD_SIZE.y))
+			throw std::out_of_range("getChecker: Coordinates out of scope");
 		return board[coordinates.x][coordinates.y]; 
 	}
     Checkers Board::tryGetChecker(Coordinates coordinates) const { 
