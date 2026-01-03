@@ -1,28 +1,25 @@
 #pragma once
 
 #include "board.hpp"
-#include "inputController.hpp"
+#include "terminalController.hpp"
 
 #include <memory>
-#include <string>
 #include <ctime>
 #include <vector>
-#include <iostream>
 
 namespace c4game{
     enum struct DifficultyLevel{
         player = 0,
         veryeasy = 1,
         easy = 2,
-        medium = 3,
-        hard = 4
+        medium = 3
     };
 
     class BasePlayer{
         public:
             static std::unique_ptr<BasePlayer> createPlayer(DifficultyLevel difficultyLevel);
             virtual int chooseCol(Board& board) = 0;
-            virtual std::string getDifficultyName() = 0;
+            virtual c4string getDifficultyName() = 0;
             virtual ~BasePlayer() = default;
     };
     /*
@@ -32,7 +29,7 @@ namespace c4game{
     class Player : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
     /*
     VeryEasyBot:
@@ -41,7 +38,7 @@ namespace c4game{
     class VeryEasyBot : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
     /*
     EasyBot:
@@ -60,7 +57,7 @@ namespace c4game{
     class EasyBot : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
     /*
     MediumBot:
@@ -95,6 +92,6 @@ namespace c4game{
     class MediumBot : public BasePlayer{
         public:
             int chooseCol(Board& board);
-            std::string getDifficultyName();
+            c4string getDifficultyName();
     };
 } // namespace c4game

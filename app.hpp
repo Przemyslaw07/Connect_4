@@ -2,12 +2,11 @@
 
 #include "board.hpp"
 #include "player.hpp"
-#include "inputController.hpp"
+#include "terminalController.hpp"
+#include "c4string.hpp"
 
 #include <vector>
 #include <memory>
-#include <string>
-#include <iostream>
 
 namespace c4game{
     enum struct AppStatus{
@@ -20,7 +19,7 @@ namespace c4game{
 		multiPlayer,
 		simulation
 	};
-    std::string getGameTypeName(GameTypes gameType);
+    c4string getGameTypeName(GameTypes gameType);
     struct AppSettings{
         bool areSettingsSet();
         bool isAppStatus(AppStatus appStatus);
