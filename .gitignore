@@ -1,5 +1,14 @@
 *
-!*.cpp
-!*.hpp
+!include/
+!include/core/
+!include/core/*.hpp
+!include/game/
+!include/game/*.hpp
+!src/
+!src/*.cpp
+!src/core/
+!src/core/*.cpp
+!src/game/
+!src/game/*.cpp
 !Makefile
 !.gitignore
