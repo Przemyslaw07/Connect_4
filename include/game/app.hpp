@@ -2,8 +2,8 @@
 
 #include "board.hpp"
 #include "player.hpp"
-#include "terminalController.hpp"
-#include "c4string.hpp"
+#include <terminalController.hpp>
+#include <c4string.hpp>
 
 #include <vector>
 #include <memory>
