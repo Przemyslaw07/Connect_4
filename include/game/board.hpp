@@ -1,8 +1,8 @@
 #pragma once
 
-#include "terminalController.hpp"
-#include "colors.hpp"
-#include "c4string.hpp"
+#include <terminalController.hpp>
+#include <colors.hpp>
+#include <c4string.hpp>
 
 #include <cassert>
 

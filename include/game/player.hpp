@@ -1,7 +1,7 @@
 #pragma once
 
 #include "board.hpp"
-#include "terminalController.hpp"
+#include <terminalController.hpp>
 
 #include <memory>
 #include <ctime>
