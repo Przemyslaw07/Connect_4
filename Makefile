@@ -35,11 +35,6 @@ else
 	BUILD_OS	:= $(shell uname -s | tr '[:upper:]' '[:lower:]')
 endif
 
-# Makes sure that make won't try to go further if the architecture doesn't match or is not found (unexpected names and stuff).
-ifdef BUILD_ARCH_ERR
-$(error $(BUILD_ARCH_ERR))
-endif
-
 # Build OS specific commands and directory separators (mostly for compliance with cmd, because maybe someone uses it, even with GNU tools)
 ifeq ($(BUILD_OS),windows)
 	SEP 		:= \\
@@ -69,28 +64,6 @@ endif
 # Makes sure that make won't try to go further if the system doesn't match.
 ifdef BUILD_OS_ERR
 $(error $(BUILD_OS_ERR))
-endif
-
-# ------------------------------------------------------------
-# HOST PLATFORM
-# This part defines which system and architecture the TARGET is built for.
-# This allows cross-compilation, if needed.
-#
-
-# Build system by default.
-# If not explicitly set, puts a dummy value.
-HOST_OS		?= build_os
-
-ifneq ($(HOST_OS),build_os)
-	OS_FLAG	:= $(HOST_OS)
-endif
-
-# Build architecture by default.
-# If not explicitly set, puts a dummy value.
-HOST_ARCH	?= build_arch
-
-ifneq ($(HOST_ARCH),build_arch)
-	ARCH_FLAG := $(HOST_ARCH)
 endif
 
 # ------------------------------------------------------------
@@ -183,14 +156,6 @@ help:
 	@echo "BUILD_MODE"
 	@echo "  debug (default)"
 	@echo "  release"
-	@echo ""
-	@echo "HOST_OS      Which system the target is built for"
-	@echo "  Your machine's OS (default)"
-	@echo "  Your OS of choice (e.g. linux, windows)"
-	@echo ""
-	@echo "HOST_ARCH    Which CPU architecture the target is built for"
-	@echo "  Your machine's architecture (default)"
-	@echo "  Your architecture of choice (e.g. arm64, amd64)"
 
 # ------------------------------------------------------------
 # BUILD TARGETS
