@@ -10,5 +10,6 @@
 !src/core/*.cpp
 !src/game/
 !src/game/*.cpp
-!Makefile
+!CMakeLists.txt
+!CMakePresets.json
 !.gitignore
