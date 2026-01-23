@@ -4,11 +4,10 @@ Thank you for your interest in contributing to Connect_4! We appreciate your tim
 ### Clone instructions
 1. Clone the repository: `git clone https://github.com/Przemyslaw07/Connect_4.git`
 2. Navigate to the project directory: `cd Connect_4`
-### Build instructions
-1. To build: `make`
-2. To run: `make run`
-3. To clean: `make clean`
-4. To rebuild: `make rebuild`
+### Debug build instructions
+* `cmake --workflow debug` - Generates the build environment and builds the project.  
+* `cmake --build --preset debug-build` - Builds on an existing environment.  
+* `cmake --build --preset debug-clean-build` - Does a clean rebuild.
 ## Commit Message Guidelines
 ### Commit title
 `[<your-username>] <commit-summary>`
