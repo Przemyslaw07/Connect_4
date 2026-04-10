@@ -2,19 +2,10 @@
 
 namespace c4game{
 	std::unique_ptr<BasePlayer> BasePlayer::createPlayer(DifficultyLevel difficultyLevel){
-		switch (difficultyLevel)
-		{
-			case DifficultyLevel::player:
-				return std::make_unique<Player>();
-			case DifficultyLevel::veryeasy:
-				return std::make_unique<VeryEasyBot>();
-			case DifficultyLevel::easy:
-				return std::make_unique<EasyBot>();
-			case DifficultyLevel::medium:
-				return std::make_unique<MediumBot>();
-			default:
-				return nullptr;
-		}
+		auto iterator = playerRegistry.find(difficultyLevel);
+		if(iterator != playerRegistry.end())
+			return iterator->second();
+		return nullptr;
 	}
 	//player
 	int Player::chooseCol(const Board& board){
@@ -28,9 +19,6 @@ namespace c4game{
 
 		if(selectedKey == terminalController::Keys::key_Esc) return 8;
 		return static_cast<int>(selectedKey) - 49;
-	}
-	c4string Player::getDifficultyName(){
-		return "Player";
 	}
 	//very easy
 	int VeryEasyBot::chooseCol(const Board& board){
@@ -54,9 +42,6 @@ namespace c4game{
 		}
 		srand(time(NULL));
 		return maxIndices.at(rand() % maxIndices.size());
-	}
-	c4string VeryEasyBot::getDifficultyName(){
-		return "Very Easy";
 	}
 	//easy
 	int EasyBot::chooseCol(const Board& board){
@@ -114,9 +99,6 @@ namespace c4game{
 		}
 		srand(time(NULL));
 		return maxIndices.at(rand() % maxIndices.size());
-	}
-	c4string EasyBot::getDifficultyName(){
-		return "Easy";
 	}
 	//medium
 	int MediumBot::chooseCol(const Board& board){
@@ -289,8 +271,5 @@ namespace c4game{
 		}
 		srand(time(NULL));
 		return maxIndices.at(rand() % maxIndices.size());
-	}
-	c4string MediumBot::getDifficultyName(){
-		return "Medium";
 	}
 }//namespace c4game
