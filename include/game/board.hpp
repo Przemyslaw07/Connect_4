@@ -12,11 +12,12 @@ namespace c4game{
         Player1Checker = 1, //red
         Player2Checker = 2 //yellow
     };
-    enum struct BoardInfo{
-        gameOn = 0,
-        gameOver_Win = 1,
-        gameOver_Draw = 2,
-        gameOver_Quit = 3
+    enum struct BoardState{
+        gameReady = 0,
+        gameOn = 1,
+        gameOver_Win = 2,
+        gameOver_Draw = 3,
+        gameOver_Quit = 4
     };
     enum struct CheckDirection{
         check_Up = 0,
@@ -43,10 +44,16 @@ namespace c4game{
             static constexpr Coordinates BOARD_SIZE{7, 6};
 
             Board();
-            BoardInfo dropChecker(int x, Checkers checker);
+            Board(const Board&);
+            Board& operator=(const Board&);
+            Board(Board&&) noexcept;
+            Board& operator=(Board&&) noexcept;
+
+            BoardState dropChecker(int x, Checkers checker);
             void display(bool clearConsole);
             void clear();
-            BoardInfo getStatus() const { return status; }
+            void startGame() noexcept;
+            BoardState getStatus() const { return status; }
             Checkers getChecker(Coordinates coordinates) const;
             Checkers tryGetChecker(Coordinates coordinates) const; // try get checker if failed return Checker::none
             Checkers getChecker(Coordinates coordinates, CheckDirection direction, int offset) const;
@@ -55,14 +62,11 @@ namespace c4game{
             int getNextEmpty(int x) const; // if full or wrong coordinates: -1
             bool isBoardFull() const;
             bool isInsideBoard(Coordinates coordinates) const;
-
-            Board(const Board&) = delete;
-            Board& operator=(const Board&) = delete;
         private:
 			Checkers board[BOARD_SIZE.x][BOARD_SIZE.y]; // spots form 0 to WIDTH/HEIGHT - 1
 			int columnEmptySpot[BOARD_SIZE.x]; // next spot in column that have none checker (if column full value: -1)
-            BoardInfo status;
+            BoardState status;
 
-            BoardInfo checkBoard(Checkers checker, Coordinates coordinates);
+            BoardState checkBoardInfo(Checkers checker, Coordinates coordinates);
     };
 }//namespace c4game

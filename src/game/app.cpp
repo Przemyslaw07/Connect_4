@@ -64,7 +64,8 @@ namespace c4game{
             while((!appSettings.areSettingsSet() || appSettings.isAppStatus(AppStatus::changeSettings)) && !appSettings.isAppStatus(AppStatus::close)){
                 setSettings();
             }
-            while(board.getStatus() == BoardInfo::gameOn && !appSettings.isAppStatus(AppStatus::close)){
+            board.startGame();
+            while(board.getStatus() == BoardState::gameOn && !appSettings.isAppStatus(AppStatus::close)){
                 gameLoop();
             }
             if(!appSettings.isAppStatus(AppStatus::close)){
@@ -82,9 +83,9 @@ namespace c4game{
     }
     void Connect4App::endGameMessage(){
         currentPlayer = (currentPlayer + 1) & 1;
-        if(board.getStatus() == BoardInfo::gameOver_Win){
+        if(board.getStatus() == BoardState::gameOver_Win){
             terminalController::output::print("Player " + to_string(currentPlayer + 1) + " (" + colors::getColorName(currentPlayer==0 ? colors::BGColors::red : colors::BGColors::yellow) + ") win");
-        }else if(board.getStatus() == BoardInfo::gameOver_Draw){
+        }else if(board.getStatus() == BoardState::gameOver_Draw){
 	        terminalController::output::print("Draw");
         }else{
 	        terminalController::output::print("Game Quit");
@@ -100,6 +101,7 @@ namespace c4game{
     void Connect4App::nextGame(){
         board.clear();
         changeSettings();
+        board.startGame();
     }
     void Connect4App::changeSettings(){
         terminalController::Keys selectedKey = terminalController::input::getKeyOption(

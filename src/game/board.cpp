@@ -12,8 +12,49 @@ namespace c4game{
 			x += offset;
 		return *this;
 	}
-	Board::Board(){
+	Board::Board::Board(){
 		clear();
+	}
+	Board::Board(const Board& copiedBoard) : status(copiedBoard.status){
+		for (int i = 0; i < BOARD_SIZE.x; i++){
+			for (int j = 0; j < BOARD_SIZE.y; j++){
+				board[i][j] = copiedBoard.board[i][j];
+			}
+			columnEmptySpot[i] = copiedBoard.columnEmptySpot[i];
+		}
+	}
+	Board& Board::operator=(const Board& copiedBoard){
+		if(this == &copiedBoard) return *this;
+		for (int i = 0; i < BOARD_SIZE.x; i++){
+			for (int j = 0; j < BOARD_SIZE.y; j++){
+				board[i][j] = copiedBoard.board[i][j];
+			}
+			columnEmptySpot[i] = copiedBoard.columnEmptySpot[i];
+		}
+		status = copiedBoard.status;
+		return *this;
+	}
+	Board::Board(Board&& movedBoard) noexcept : status(movedBoard.status){
+		for (int i = 0; i < BOARD_SIZE.x; i++){
+			for (int j = 0; j < BOARD_SIZE.y; j++){
+				board[i][j] = movedBoard.board[i][j];
+			}
+			columnEmptySpot[i] = movedBoard.columnEmptySpot[i];
+		}
+		status = movedBoard.status;
+		movedBoard.clear();
+	}
+	Board& Board::operator=(Board&& movedBoard) noexcept{
+		if(this == &movedBoard) return *this;
+		for (int i = 0; i < BOARD_SIZE.x; i++){
+			for (int j = 0; j < BOARD_SIZE.y; j++){
+				board[i][j] = movedBoard.board[i][j];
+			}
+			columnEmptySpot[i] = movedBoard.columnEmptySpot[i];
+		}
+		status = movedBoard.status;
+		movedBoard.clear();
+		return *this;
 	}
 	void Board::clear(){
 		for (int i = 0; i < BOARD_SIZE.x; i++){
@@ -22,7 +63,11 @@ namespace c4game{
 			}
 			columnEmptySpot[i] = BOARD_SIZE.y - 1;
 		}
-		status = BoardInfo::gameOn;
+		status = BoardState::gameReady;
+	}
+	void Board::startGame() noexcept{
+		if(status == BoardState::gameReady)
+			status = BoardState::gameOn;
 	}
 	void Board::display(bool clear){
 		c4string boardString{};
@@ -60,16 +105,16 @@ namespace c4game{
 		boardString.resetColors().addBreakLine();
 		terminalController::output::print(boardString, clear);
 	}
-	BoardInfo Board::dropChecker(int x, Checkers checker){
+	BoardState Board::dropChecker(int x, Checkers checker){
 		if(x == 8){
-			status = BoardInfo::gameOver_Quit;
-			return BoardInfo::gameOver_Quit;
+			status = BoardState::gameOver_Quit;
+			return BoardState::gameOver_Quit;
 		}
 		int y = getNextEmpty(x);
 		board[x][y] = checker;
 		columnEmptySpot[x]--;
 
-		return checkBoard(checker, Coordinates{x, y});
+		return checkBoardInfo(checker, Coordinates{x, y});
 	}
     Checkers Board::getChecker(Coordinates coordinates) const { 
 		if(!(coordinates.x >= 0 && coordinates.y >= 0 && coordinates.x < BOARD_SIZE.x && coordinates.y < BOARD_SIZE.y))
@@ -119,19 +164,19 @@ namespace c4game{
 			return true;
 		return false;
 	}
-	BoardInfo Board::checkBoard(Checkers checker, Coordinates coordinates){
+	BoardState Board::checkBoardInfo(Checkers checker, Coordinates coordinates){
 		if(countCheckersInLine(coordinates, checker, CheckDirection::check_Right) + countCheckersInLine(coordinates, checker, CheckDirection::check_Left, false) >= 4
 		|| countCheckersInLine(coordinates, checker, CheckDirection::check_Down) >= 4
 		|| countCheckersInLine(coordinates, checker, CheckDirection::check_DownLeft) + countCheckersInLine(coordinates, checker, CheckDirection::check_UpRight, false) >= 4
 		|| countCheckersInLine(coordinates, checker, CheckDirection::check_DownRight) + countCheckersInLine(coordinates, checker, CheckDirection::check_UpLeft, false) >= 4){
-			status = BoardInfo::gameOver_Win;
-			return BoardInfo::gameOver_Win;
+			status = BoardState::gameOver_Win;
+			return BoardState::gameOver_Win;
 		}
 		if(isBoardFull()){
-			status = BoardInfo::gameOver_Draw;
-			return BoardInfo::gameOver_Draw;
+			status = BoardState::gameOver_Draw;
+			return BoardState::gameOver_Draw;
 		}
-		status = BoardInfo::gameOn;
-		return BoardInfo::gameOn;
+		status = BoardState::gameOn;
+		return BoardState::gameOn;
 	}
 }// namespace c4game

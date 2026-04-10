@@ -18,7 +18,7 @@ namespace c4game{
     class BasePlayer{
         public:
             static std::unique_ptr<BasePlayer> createPlayer(DifficultyLevel difficultyLevel);
-            virtual int chooseCol(Board& board) = 0;
+            virtual int chooseCol(const Board& board) = 0;
             virtual c4string getDifficultyName() = 0;
             virtual ~BasePlayer() = default;
     };
@@ -28,7 +28,7 @@ namespace c4game{
     */
     class Player : public BasePlayer{
         public:
-            int chooseCol(Board& board);
+            int chooseCol(const Board& board);
             c4string getDifficultyName();
     };
     /*
@@ -37,7 +37,7 @@ namespace c4game{
     */
     class VeryEasyBot : public BasePlayer{
         public:
-            int chooseCol(Board& board);
+            int chooseCol(const Board& board);
             c4string getDifficultyName();
     };
     /*
@@ -56,7 +56,7 @@ namespace c4game{
     */
     class EasyBot : public BasePlayer{
         public:
-            int chooseCol(Board& board);
+            int chooseCol(const Board& board);
             c4string getDifficultyName();
     };
     /*
@@ -91,7 +91,7 @@ namespace c4game{
     */
     class MediumBot : public BasePlayer{
         public:
-            int chooseCol(Board& board);
+            int chooseCol(const Board& board);
             c4string getDifficultyName();
     };
 } // namespace c4game

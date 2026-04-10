@@ -17,7 +17,7 @@ namespace c4game{
 		}
 	}
 	//player
-	int Player::chooseCol(Board& board){
+	int Player::chooseCol(const Board& board){
 		c4string errorMessage = "Selected column is full, please select another";
 		std::function<bool(terminalController::Keys)> condition = [&board](terminalController::Keys key) -> bool { return (board.getNextEmpty(static_cast<int>(key) - 49) != -1); };
 
@@ -33,7 +33,7 @@ namespace c4game{
 		return "Player";
 	}
 	//very easy
-	int VeryEasyBot::chooseCol(Board& board){
+	int VeryEasyBot::chooseCol(const Board& board){
 		int score, max = 0;
 		std::vector<int> maxIndices{};
 		for(int x = 0; x < Board::BOARD_SIZE.x; x++){
@@ -59,7 +59,7 @@ namespace c4game{
 		return "Very Easy";
 	}
 	//easy
-	int EasyBot::chooseCol(Board& board){
+	int EasyBot::chooseCol(const Board& board){
 		int score, max = 0;
 		std::vector<int> maxIndices{};
 		Checkers checker;
@@ -119,7 +119,7 @@ namespace c4game{
 		return "Easy";
 	}
 	//medium
-	int MediumBot::chooseCol(Board& board){
+	int MediumBot::chooseCol(const Board& board){
 		int score, max = 0, length[2];
 		bool block[2];
 		Checkers checker[2];
