@@ -9,15 +9,16 @@ namespace c4game{
 	}
 	//player
 	int Player::chooseCol(const Board& board){
-		c4string errorMessage = "Selected column is full, please select another";
-		std::function<bool(terminalController::Keys)> condition = [&board](terminalController::Keys key) -> bool { return (board.getNextEmpty(static_cast<int>(key) - 49) != -1); };
 
-		terminalController::Keys selectedKey = terminalController::input::getKeyOptionWithCondition({terminalController::KeysOptionWithCondition{
-			std::vector<terminalController::Keys>{terminalController::Keys::key_1, terminalController::Keys::key_2, terminalController::Keys::key_3, terminalController::Keys::key_4, terminalController::Keys::key_5, terminalController::Keys::key_6, terminalController::Keys::key_7}, "Select column", condition, &errorMessage},
-			terminalController::KeysOptionWithCondition{std::vector<terminalController::Keys>{terminalController::Keys::key_Esc}, c4string("Exit game"), nullptr, nullptr}}, 
+		c4string errorMessage = "Selected column is full, please select another";
+		std::function<bool(Keys)> condition = [&board](Keys key) -> bool { return (board.getNextEmpty(static_cast<int>(key) - 49) != -1); };
+
+		Keys selectedKey = input::getKeyOptionWithCondition(KeysArray<KeysOptionWithCondition>({
+			{KeysArray<Keys>({Keys::key_1, Keys::key_2, Keys::key_3, Keys::key_4, Keys::key_5, Keys::key_6, Keys::key_7}), "Select column", condition, &errorMessage},
+			{KeysArray<Keys>({Keys::key_Esc}), c4string("Exit game"), nullptr, nullptr}}), 
 			"Select column from 1 to 7 where you want to drop your checker", false);
 
-		if(selectedKey == terminalController::Keys::key_Esc) return 8;
+		if(selectedKey == Keys::key_Esc) return 8;
 		return static_cast<int>(selectedKey) - 49;
 	}
 	//very easy

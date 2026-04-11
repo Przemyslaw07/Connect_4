@@ -5,9 +5,8 @@
 
 #include <memory>
 #include <ctime>
-#include <vector>
-#include <map>
 #include <functional>
+#include <map>
 
 /*
 Macro that binds player class to enum value

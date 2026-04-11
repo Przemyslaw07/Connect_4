@@ -4,8 +4,6 @@
 #include <colors.hpp>
 #include <c4string.hpp>
 
-#include <cassert>
-
 namespace c4game{
     enum struct Checkers{
         none = 0,

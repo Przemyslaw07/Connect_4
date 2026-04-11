@@ -103,7 +103,7 @@ namespace c4game{
 		for(int i2 = 0; i2 < 44; i2++)
 			boardString.addSpace();
 		boardString.resetColors().addBreakLine();
-		terminalController::output::print(boardString, clear);
+		output::print(boardString, clear);
 	}
 	BoardState Board::dropChecker(int x, Checkers checker){
 		if(x == 8){
