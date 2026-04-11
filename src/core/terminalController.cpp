@@ -159,7 +159,8 @@ namespace c4game{
         void print(c4string message, bool clear){
             if(clear)
                 clearTerminal();
-            std::cout << message <<std::endl;
+            message += '\0';
+            std::cout << message.data() <<std::endl;
         }
     }
 }//namespace c4game

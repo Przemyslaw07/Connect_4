@@ -2,11 +2,9 @@
 
 #include <cstddef>
 #include <cstring>
-#include <string>
-#include <string_view>
 #include <bit>
 #include <stdexcept>
-#include <iosfwd>
+#include <charconv>
 
 //Forward declarations
 namespace c4game {
@@ -43,9 +41,6 @@ namespace c4game {
                 memcpy(data(), text, ptrSize);
             }
             c4string(char character);
-            c4string(const std::string& string);
-            c4string(std::string&& string) noexcept;
-            c4string(std::string_view sv);
             c4string(const c4string& string);
             c4string(c4string&& string) noexcept;
             ~c4string();
@@ -55,8 +50,6 @@ namespace c4game {
 
             c4string& operator=(const c4string& rhs);
             c4string& operator=(c4string&& rhs);
-            c4string& operator=(const std::string& rhs);
-            c4string& operator=(std::string&& rhs);
             template<size_t N>
             c4string& operator=(const char (&rhs)[N]){
                 size_t size = N - 1;
@@ -82,7 +75,6 @@ namespace c4game {
             c4string& operator=(char rhs);
 
             c4string operator+(const c4string& rhs) const;
-            c4string operator+(const std::string& rhs) const;
             template<size_t N>
             c4string operator+(const char (&rhs)[N]) const{
                 size_t rsize = N - 1;
@@ -95,7 +87,6 @@ namespace c4game {
             c4string operator+(char rhs) const;
 
             c4string& operator+=(const c4string& rhs);
-            c4string& operator+=(const std::string& rhs);
             template<size_t N>
             c4string& operator+=(const char (&rhs)[N]){
                 size_t rhsSize = N - 1;
@@ -117,7 +108,6 @@ namespace c4game {
             inline char operator[](size_t index) const{ return at(index); }
             inline char& operator[](size_t index){  return at(index); }
             c4string& append(const c4string& rhs);
-            c4string& append(const std::string& rhs);
             template<size_t N>
             c4string& append(const char (&rhs)[N]){
                 *this += rhs;
@@ -134,10 +124,8 @@ namespace c4game {
                 if(index >= ptrSize)
                     throw(std::out_of_range("c4string: index out of range"));
                 return data()[index]; 
-                }
-            inline std::string to_std_string() const { return std::string(data(), ptrSize); }
+            }
 
-            friend c4string operator+(const std::string& lhs, const c4string& rhs);
             template<size_t N>
             friend c4string operator+(const char (&lhs)[N], const c4string& rhs){
                 size_t lsize = N - 1;
@@ -149,7 +137,6 @@ namespace c4game {
                 return result;
             }
             friend c4string operator+(char lhs, const c4string& rhs);
-            friend std::ostream& operator<<(std::ostream& os, const c4string& s);
             
             void clear() noexcept;
             inline bool empty() const noexcept{ return ptrSize == 0; }
@@ -164,14 +151,18 @@ namespace c4game {
             c4string& addSpace(colors::BGColors color, bool keepOldColor = false);
             c4string& addSpace(colors::BGColors* color = nullptr, bool keepOldColor = false);
     };
-    c4string to_string(int value);
-    c4string to_string(long value);
-    c4string to_string(long long value);
-    c4string to_string(unsigned value);
-    c4string to_string(unsigned long value);
-    c4string to_string(unsigned long long value);
-    c4string to_string(float value);
-    c4string to_string(double value);
-    c4string to_string(long double value);
-
+    template<typename Type>
+    c4string to_string(Type value){
+        char buf[64];
+        size_t amount = 0;
+        if constexpr(std::is_integral_v<Type>){
+            auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), value);
+            amount = ptr - buf;
+        }else if constexpr(std::is_floating_point_v<Type>){
+            amount = std::sprintf(buf, "%f", value);
+        }else{
+            static_assert(!sizeof(Type), "Unsupported type for to_string");
+        }
+        return c4string(buf, amount);
+    }
 } // namespace c4game
