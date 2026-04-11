@@ -213,32 +213,30 @@ namespace c4game {
         resizeDown(amount);
         return *this;
     }
-    c4string& c4string::setBGColor(colors::BGColors color){
-        *this += colors::setBGColor(color);
+    c4string& c4string::setBGColor(Colors color){
+
+        *this += to_string(Color::get(color).BackColor);
         return *this;
     }
-    c4string& c4string::setTextColor(colors::TextColors color){
-        *this += colors::setTextColor(color);
+    c4string& c4string::setTextColor(Colors color){
+        *this += to_string(Color::get(color).FontColor);
         return *this;
     }
     c4string& c4string::resetColors(){
-        *this += colors::resetTerminalColors();
+        *this += to_string(Color::getDefaultColors());
         return *this;
     }
     c4string& c4string::addBreakLine(){
         *this += '\n';
         return *this;
     }
-    c4string& c4string::addSpace(colors::BGColors color, bool keepOldColor){
-        colors::BGColors oldColor = colors::currentBGColor;
-        *this += colors::setBGColor(color) + ' ';
-        if(keepOldColor)
-            *this += colors::setBGColor(oldColor);
+    c4string& c4string::addSpace(Colors color){
+        *this += to_string(Color::get(color).BackColor) + ' ';
         return *this;
     }
-    c4string& c4string::addSpace(colors::BGColors* color, bool keepOldColor){
+    c4string& c4string::addSpace(Colors* color){
         if(color)
-            return addSpace(*color, keepOldColor);
+            return addSpace(*color);
         *this += ' ';
         return *this;
     }

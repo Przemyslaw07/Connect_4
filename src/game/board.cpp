@@ -71,12 +71,12 @@ namespace c4game{
 	}
 	void Board::display(bool clear){
 		c4string boardString{};
-		boardString.setBGColor(colors::BOARD_BGCOLOR);
+		boardString.setBGColor(DEFAULT_BOARD_COLOR);
 		for(int i = 0; i < 44; i++)
 			boardString.addSpace();
 		boardString.addBreakLine().addSpace();
 		for(int i = 0; i < 7; i++)
-			boardString.addSpace().setBGColor(colors::BGColors::bright_white).setTextColor(colors::TextColors::black).append("Col" + to_string(i + 1)).addSpace(colors::BOARD_BGCOLOR);
+			boardString.addSpace().setBGColor(Colors::bright_white).setTextColor(Colors::black).append("Col" + to_string(i + 1)).addSpace(DEFAULT_BOARD_COLOR);
 		boardString.addSpace().addBreakLine();
 		for(int ty = 0; ty < 6; ty++){
 			for(int i2 = 0; i2 < 44; i2++)
@@ -88,14 +88,14 @@ namespace c4game{
 				boardString.addSpace();
 					if(board[tx][ty] == Checkers::Player1Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString.addSpace(colors::BGColors::red);
+							boardString.addSpace(Colors::red);
 					else if(board[tx][ty] == Checkers::Player2Checker)
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString.addSpace(colors::BGColors::yellow);
+							boardString.addSpace(Colors::yellow);
 					else
 						for(int i2 = 0; i2 < 4; i2++)
-							boardString.addSpace(colors::BGColors::none);
-					boardString.addSpace(colors::BOARD_BGCOLOR);
+							boardString.addSpace(Colors::none);
+					boardString.addSpace(DEFAULT_BOARD_COLOR);
 				}
 				boardString.addSpace().addBreakLine();
 			}

@@ -82,7 +82,7 @@ namespace c4game{
     void Connect4App::endGameMessage(){
         currentPlayer = (currentPlayer + 1) & 1;
         if(board.getStatus() == BoardState::gameOver_Win){
-            output::print("Player " + to_string(currentPlayer + 1) + " (" + colors::getColorName(currentPlayer==0 ? colors::BGColors::red : colors::BGColors::yellow) + ") win");
+            output::print("Player " + to_string(currentPlayer + 1) + " (" + to_string(Color::get(currentPlayer==0 ? Colors::red : Colors::yellow).name) + ") win");
         }else if(board.getStatus() == BoardState::gameOver_Draw){
 	        output::print("Draw");
         }else{

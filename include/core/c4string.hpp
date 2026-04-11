@@ -6,15 +6,10 @@
 #include <stdexcept>
 #include <charconv>
 
+namespace c4game {
 //Forward declarations
-namespace c4game {
-    namespace colors{
-        enum struct BGColors;
-        enum struct TextColors;
-    }
-}
+    enum struct Colors;
 //declarations
-namespace c4game {
     class c4string {
         private:
             static constexpr size_t BLOCKSIZE = 64;
@@ -144,12 +139,12 @@ namespace c4game {
             inline size_t length() const noexcept{ return ptrSize; }
             inline size_t size() const noexcept{ return ptrSize; }
 
-            c4string& setBGColor(colors::BGColors color);
-            c4string& setTextColor(colors::TextColors color);
+            c4string& setBGColor(Colors color);
+            c4string& setTextColor(Colors color);
             c4string& resetColors();
             c4string& addBreakLine();
-            c4string& addSpace(colors::BGColors color, bool keepOldColor = false);
-            c4string& addSpace(colors::BGColors* color = nullptr, bool keepOldColor = false);
+            c4string& addSpace(Colors color);
+            c4string& addSpace(Colors* color = nullptr);
     };
     template<typename Type>
     c4string to_string(Type value){
@@ -160,6 +155,9 @@ namespace c4game {
             amount = ptr - buf;
         }else if constexpr(std::is_floating_point_v<Type>){
             amount = std::sprintf(buf, "%f", value);
+        }else if constexpr(std::is_convertible_v<Type, const char*>){
+            const char* str = value;
+            return c4string(str, std::strlen(str));
         }else{
             static_assert(!sizeof(Type), "Unsupported type for to_string");
         }
