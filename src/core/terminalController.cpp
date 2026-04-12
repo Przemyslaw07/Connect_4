@@ -16,12 +16,13 @@ namespace c4game{
             case Keys::key_Enter:
             case Keys::key_Esc:
             case Keys::key_Space:
+            case Keys::key_Backspace:
                 return true;
         }
         return false;
     }
-    static char pressedKey(){
-        char ch;
+    static int pressedKey(){
+        int ch;
         #ifdef _WIN32
             ch = getch();
         #else
@@ -47,6 +48,8 @@ namespace c4game{
             return "[Esc]";
         if(key == Keys::key_Space)
             return "[Space]";
+        if(key == Keys::key_Backspace)
+            return "[Backspace]";
         return "";
     }
     void outputKeysWithLabel (const KeysArray<Keys>& keys, const c4string& label, c4string &keysText) {
@@ -93,13 +96,13 @@ namespace c4game{
                 }
             }
         }
-        Keys getKey(const KeysArray<Keys>* acceptedKeys, const c4string message, bool clear){
+        Keys getKey(const KeysArray<Keys>* acceptedKeys, const c4string& message, bool clear){
             return getKey(acceptedKeys, &message, clear);
         }
         Keys getKey(const KeysArray<Keys>& acceptedKeys, const c4string* message, bool clear){
             return getKey(&acceptedKeys, message, clear);
         }
-        Keys getKey(const KeysArray<Keys>& acceptedKeys, const c4string message, bool clear){
+        Keys getKey(const KeysArray<Keys>& acceptedKeys, const c4string& message, bool clear){
             return getKey(&acceptedKeys, &message, clear);
         }
         Keys getKeyOption(const KeysArray<KeysOption>& keysOptions, const c4string* message, bool clear){
@@ -120,7 +123,7 @@ namespace c4game{
                 }
             }
         }
-        Keys getKeyOption(const KeysArray<KeysOption>& keysOptions, const c4string message, bool clear){
+        Keys getKeyOption(const KeysArray<KeysOption>& keysOptions, const c4string& message, bool clear){
             return getKeyOption(keysOptions, &message, clear);
         }
         Keys getKeyOptionWithCondition(const KeysArray<KeysOptionWithCondition>& keysOptions, const c4string* message, bool clear){
@@ -151,8 +154,46 @@ namespace c4game{
                 }
             }
         }
-        Keys getKeyOptionWithCondition(const KeysArray<KeysOptionWithCondition>& keysOptions, const c4string message, bool clear){
+        Keys getKeyOptionWithCondition(const KeysArray<KeysOptionWithCondition>& keysOptions, const c4string& message, bool clear){
             return getKeyOptionWithCondition(keysOptions, &message, clear);
+        }
+        c4string getUnsignedNumberString(const c4string* message, bool clear){
+            if(clear)
+                clearTerminal();
+            if(message)
+                output::print(*message);
+            const KeysArray<Keys> acceptedKeys = KeysArray<Keys>({Keys::key_0, Keys::key_1, Keys::key_2, Keys::key_3, Keys::key_4, Keys::key_5, Keys::key_6, Keys::key_7, Keys::key_8, Keys::key_9, Keys::key_Enter, Keys::key_Esc, Keys::key_Backspace});
+            c4string value{};
+            Keys keyClicked;
+            bool isWrongKey;
+            while(true) {
+                keyClicked = static_cast<Keys>(pressedKey());
+                isWrongKey = true;
+                for(size_t i = 0; i < acceptedKeys.amount; i++){
+                    if(acceptedKeys.ptr[i] == keyClicked) isWrongKey = false;
+                }
+                if(isWrongKey) continue;
+                switch (keyClicked){
+                case Keys::key_Esc:
+                    return {"q"};
+                case Keys::key_Enter:
+                    return value;
+                case Keys::key_Backspace:
+                    if(value.empty()) continue;
+                    value.pop_back();
+                    output::removeChar();
+                    break;
+                default:
+                    char character = static_cast<char>(keyClicked);
+                    value.push_back(character);
+                    output::putChar(character);
+                    break;
+                }
+            }
+            return value;
+        }
+        c4string getUnsignedNumberString(const c4string& message, bool clear){
+            return getUnsignedNumberString(&message, clear);
         }
     }
     namespace output{
@@ -161,6 +202,14 @@ namespace c4game{
                 clearTerminal();
             message += '\0';
             std::cout << message.data() <<std::endl;
+        }
+        void putChar(const char character, bool clear){
+            if(clear)
+                clearTerminal();
+            std::cout.put(character);
+        }
+        void removeChar(){
+            std::cout << "\b \b";
         }
     }
 }//namespace c4game

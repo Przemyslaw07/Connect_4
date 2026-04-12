@@ -3,6 +3,7 @@
 #include <terminalController.hpp>
 #include <colors.hpp>
 #include <c4string.hpp>
+#include "player.hpp"
 
 namespace c4game{
     enum struct Checkers{
@@ -60,10 +61,15 @@ namespace c4game{
             int getNextEmpty(int x) const; // if full or wrong coordinates: -1
             bool isBoardFull() const;
             bool isInsideBoard(Coordinates coordinates) const;
+
+            inline Colors& getPlayerColor(Players player){ return playerColor[(player == Players::player1 ? 0 : 1)]; }
+            inline Colors& getBoardColor(){ return boardColor; }
         private:
 			Checkers board[BOARD_SIZE.x][BOARD_SIZE.y]; // spots form 0 to WIDTH/HEIGHT - 1
 			int columnEmptySpot[BOARD_SIZE.x]; // next spot in column that have none checker (if column full value: -1)
             BoardState status;
+            Colors playerColor[2]{Colors::red, Colors::yellow};
+            Colors boardColor{Colors::blue};
 
             BoardState checkBoardInfo(Checkers checker, Coordinates coordinates);
     };

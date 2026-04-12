@@ -31,7 +31,8 @@ namespace c4game{
         key_9 = 57, 
         key_Enter = ENTERKEY,
         key_Esc = 27, 
-        key_Space = 32
+        key_Space = 32,
+        key_Backspace = 8
     };
     template<typename Type>
     struct KeysArray{
@@ -51,16 +52,22 @@ namespace c4game{
     };
     void clearTerminal();
     namespace input{
-        Keys getKey(const KeysArray<Keys>* acceptedKeys, const c4string* message, bool clear);
-        Keys getKey(const KeysArray<Keys>* acceptedKeys, const c4string message, bool clear);
-        Keys getKey(const KeysArray<Keys>& acceptedKeys, const c4string* message, bool clear);
-        Keys getKey(const KeysArray<Keys>& acceptedKeys, const c4string message, bool clear);
-        Keys getKeyOption(const KeysArray<KeysOption>& keysOptions, const c4string* message, bool clear);
-        Keys getKeyOption(const KeysArray<KeysOption>& keysOptions, const c4string message, bool clear);
-        Keys getKeyOptionWithCondition(const KeysArray<KeysOptionWithCondition>& keysOptions, const c4string* message, bool clear);
-        Keys getKeyOptionWithCondition(const KeysArray<KeysOptionWithCondition>& keysOptions, const c4string message, bool clear);
+        Keys getKey(const KeysArray<Keys>* acceptedKeys, const c4string* message, bool clearTerminal);
+        Keys getKey(const KeysArray<Keys>* acceptedKeys, const c4string& message, bool clearTerminal);
+        Keys getKey(const KeysArray<Keys>& acceptedKeys, const c4string* message, bool clearTerminal);
+        Keys getKey(const KeysArray<Keys>& acceptedKeys, const c4string& message, bool clearTerminal);
+        Keys getKeyOption(const KeysArray<KeysOption>& keysOptions, const c4string* message, bool clearTerminal);
+        Keys getKeyOption(const KeysArray<KeysOption>& keysOptions, const c4string& message, bool clearTerminal);
+        Keys getKeyOptionWithCondition(const KeysArray<KeysOptionWithCondition>& keysOptions, const c4string* message, bool clearTerminal);
+        Keys getKeyOptionWithCondition(const KeysArray<KeysOptionWithCondition>& keysOptions, const c4string& message, bool clearTerminal);
+        // if quit return "q"
+        c4string getUnsignedNumberString(const c4string* message, bool clearTerminal);
+        // if quit return "q"
+        c4string getUnsignedNumberString(const c4string& message, bool clearTerminal);
     }
     namespace output{
         void print(const c4string message, bool clearTerminal = false);
+        void putChar(const char character, bool clearTerminal = false);
+        void removeChar();
     }
 }//namespace c4game

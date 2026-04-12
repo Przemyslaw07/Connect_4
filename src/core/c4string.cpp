@@ -186,6 +186,11 @@ namespace c4game {
         *this += rhs;
         return *this;
     }
+    char c4string::pop_back(){
+        char result = data()[ptrSize - 1];
+        resizeDown(1);
+        return result;
+    }
     int c4string::compare(const c4string& rhs) const noexcept{
         size_t min = (ptrSize <= rhs.ptrSize ? ptrSize : rhs.ptrSize);
         if(min > 0){

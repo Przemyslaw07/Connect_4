@@ -109,6 +109,7 @@ namespace c4game {
                 return *this;
             }
             c4string& push_back(char rhs);
+            char pop_back();
             int compare(const c4string& rhs) const noexcept;
             inline char at(size_t index) const{
                 if(index >= ptrSize)
@@ -132,6 +133,14 @@ namespace c4game {
                 return result;
             }
             friend c4string operator+(char lhs, const c4string& rhs);
+
+            template<typename Type>
+            Type convert(){
+                static_assert(std::is_integral_v<Type> || std::is_floating_point_v<Type>, "Unsupported type for convert");
+                Type value{};
+                auto result = std::from_chars(data(), data() + size(), value);
+                return value;
+            }
             
             void clear() noexcept;
             inline bool empty() const noexcept{ return ptrSize == 0; }

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "board.hpp"
 #include <terminalController.hpp>
 
 #include <memory>
@@ -18,13 +17,20 @@ Must be called in every player class (as private member)
             return true; })();
 
 namespace c4game{
+//Forward declarations
+    class Board;
+//declarations
     enum struct DifficultyLevel{
         player = 0,
         veryeasy = 1,
         easy = 2,
         medium = 3
     };
-
+    enum struct Players{
+        none = 0,
+        player1 = 1,
+        player2 = 2
+    };
     class BasePlayer{
         protected:
             inline static std::unordered_map<DifficultyLevel, std::function<std::unique_ptr<BasePlayer>()>> playerRegistry{};

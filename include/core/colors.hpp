@@ -51,6 +51,4 @@ namespace c4game{
         {"Bright Cyan", Colors::bright_cyan, "\x1B[96m", "\x1B[106m"},
         {"Bright White", Colors::bright_white, "\x1B[97m", "\x1B[107m"}
     };
-    const Colors DEFAULT_BOARD_COLOR = Colors::blue;
-    const Colors DEFAULT_PLAYERS_COLORS[2] = {Colors::red, Colors::yellow};
 }

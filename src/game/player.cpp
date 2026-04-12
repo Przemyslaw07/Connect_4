@@ -1,4 +1,5 @@
 #include "player.hpp"
+#include "board.hpp"
 
 namespace c4game{
 	std::unique_ptr<BasePlayer> BasePlayer::createPlayer(DifficultyLevel difficultyLevel){
@@ -9,7 +10,6 @@ namespace c4game{
 	}
 	//player
 	int Player::chooseCol(const Board& board){
-
 		c4string errorMessage = "Selected column is full, please select another";
 		std::function<bool(Keys)> condition = [&board](Keys key) -> bool { return (board.getNextEmpty(static_cast<int>(key) - 49) != -1); };
 
