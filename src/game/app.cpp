@@ -40,7 +40,7 @@ namespace c4game{
         if(player == Players::none) return;
         c4string message = "Select color of player " + to_string(player == Players::player1 ? "1" : "2") + "\n";
         for(int i = 1; i < 17; i++)
-            message += "[" + to_string(i) + "] " + to_string(COLORS_ARRAY[i].name) + "\n";
+            message += "[" + to_string(i < 10 ? "0" : "") + to_string(i) + "] " + to_string(COLORS_ARRAY[i].BackColor) + "  " + to_string(Color::getDefaultColors()) + " " + to_string(COLORS_ARRAY[i].name) + "\n";
         c4string stringValue;
         int value;
         do{
@@ -62,7 +62,7 @@ namespace c4game{
     void Connect4App::setBoardColor(){
         c4string message = "Select color of the board\n";
         for(int i = 1; i < 17; i++)
-            message += "[" + to_string(i) + "] " + to_string(COLORS_ARRAY[i].name) + "\n";
+            message += "[" + to_string(i < 10 ? "0"  : "") + to_string(i) + "] " + to_string(COLORS_ARRAY[i].BackColor) + "  " + to_string(Color::getDefaultColors()) + " " + to_string(COLORS_ARRAY[i].name) + "\n";
         c4string stringValue;
         int value;
         do{
