@@ -11,22 +11,21 @@ namespace c4game {
     enum struct Colors;
 //declarations
     class c4string {
-        private:
-            static constexpr size_t BLOCKSIZE = 64;
-            static constexpr size_t SSOSIZE = 22;
-            union
-            {
-                char sso[SSOSIZE];
-                struct {
-                    char* ptr;
-                    size_t ptrBlockAmount;
-                } heap;
-            };
-            size_t ptrSize;
-            bool isSSO;
-            void resizeUp(size_t addedSize);
-            void resizeDown(size_t removedSize);
-            size_t blockNeeded(size_t newSize) const noexcept;
+        static constexpr size_t BLOCKSIZE = 64;
+        static constexpr size_t SSOSIZE = 22;
+        union
+        {
+            char sso[SSOSIZE];
+            struct {
+                char* ptr;
+                size_t ptrBlockAmount;
+            } heap;
+        };
+        size_t ptrSize;
+        bool isSSO;
+        void resizeUp(size_t addedSize);
+        void resizeDown(size_t removedSize);
+        size_t blockNeeded(size_t newSize) const noexcept;
         public:
             c4string();
             c4string(size_t length);

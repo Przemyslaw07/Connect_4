@@ -119,7 +119,11 @@ namespace c4game{
     void Connect4App::gameLoop(){
         board.display(true);
         board.dropChecker(playersDifficulty[static_cast<int>(currentPlayer) - 1]->chooseCol(board), (currentPlayer == Players::player1 ? Checkers::Player1Checker : Checkers::Player2Checker));
-        if(board.getStatus() != BoardState::gameOn){
+        if(board.getStatus() == BoardState::gameOver_Quit){
+            toggleCurrentPlayer();
+            board.clear();
+            appStatus = AppStatus::preparingGame;
+        }else if(board.getStatus() != BoardState::gameOn){
             appStatus = AppStatus::gameEnded;
             winner = currentPlayer;
             return;
