@@ -18,20 +18,20 @@ namespace c4game{
 			{KeysArray<Keys>({Keys::key_Esc}), c4string("Exit game"), nullptr, nullptr}}), 
 			"Select column from 1 to 7 where you want to drop your checker", false);
 
-		if(selectedKey == Keys::key_Esc) return 8;
+		if(selectedKey == Keys::key_Esc) return -1;
 		return static_cast<int>(selectedKey) - 49;
 	}
 	//very easy
 	int VeryEasyBot::chooseCol(const Board& board){
 		int score, max = 0;
 		std::vector<int> maxIndices{};
-		for(int x = 0; x < Board::BOARD_SIZE.x; x++){
+		for(int x = 0; x < Board::SIZE.x; x++){
 			Coordinates coordinates = Coordinates{x, board.getNextEmpty(x)};
 			score = 0;
 			if(coordinates.y == -1)
 				continue;
-			for(CheckDirection direction : {CheckDirection::check_Left, CheckDirection::check_Right, CheckDirection::check_Down, CheckDirection::check_DownLeft, CheckDirection::check_DownRight, CheckDirection::check_UpLeft, CheckDirection::check_UpRight}){
-				if(board.tryGetChecker(coordinates, direction, 1) != Checkers::none) score++; // score add
+			for(CheckDirection direction : {CheckDirection::left, CheckDirection::right, CheckDirection::down, CheckDirection::downLeft, CheckDirection::downRight, CheckDirection::upLeft, CheckDirection::upRight}){
+				if(board.getChecker(coordinates, direction, 1) != 0) score++; // score add
 			}
 			if(score == max){
 				maxIndices.push_back(x);
@@ -48,8 +48,8 @@ namespace c4game{
 	int EasyBot::chooseCol(const Board& board){
 		int score, max = 0;
 		std::vector<int> maxIndices{};
-		Checkers checker;
-		for(int x = 0; x < Board::BOARD_SIZE.x; x++){
+		int checker;
+		for(int x = 0; x < Board::SIZE.x; x++){
 			Coordinates coordinates = Coordinates{x, board.getNextEmpty(x)};
 			score = 0;
 			if(coordinates.y == -1)
@@ -71,9 +71,9 @@ namespace c4game{
 				}
 			// end height check
 			// directions check
-			for(CheckDirection direction : {CheckDirection::check_Left, CheckDirection::check_Right, CheckDirection::check_Down, CheckDirection::check_DownLeft, CheckDirection::check_DownRight, CheckDirection::check_UpLeft, CheckDirection::check_UpRight}){
-				checker = board.tryGetChecker(coordinates, direction, 1);
-				if(checker != Checkers::none){
+			for(CheckDirection direction : {CheckDirection::left, CheckDirection::right, CheckDirection::down, CheckDirection::downLeft, CheckDirection::downRight, CheckDirection::upLeft, CheckDirection::upRight}){
+				checker = board.getChecker(coordinates, direction, 1);
+				if(checker != 0){
 					int length = board.countCheckersInLine(Coordinates(coordinates).move(direction), checker, direction);
 					// score add
 					switch (length){
@@ -105,9 +105,9 @@ namespace c4game{
 	int MediumBot::chooseCol(const Board& board){
 		int score, max = 0, length[2];
 		bool block[2];
-		Checkers checker[2];
+		int checker[2];
 		std::vector<int> maxIndices{};
-		for(int x = 0; x < Board::BOARD_SIZE.x; x++){
+		for(int x = 0; x < Board::SIZE.x; x++){
 			Coordinates coordinates = Coordinates{x, board.getNextEmpty(x)};
 			score = 0;
 			if(coordinates.y == -1)
@@ -132,11 +132,11 @@ namespace c4game{
 			}
 			// end height check
 			// y( | ) axis check
-			checker[0] = board.tryGetChecker(coordinates, CheckDirection::check_Down, 1);
-			if(checker[0] != Checkers::none){
-				length[0] = board.countCheckersInLine(Coordinates(coordinates).move(CheckDirection::check_Down), checker[0], CheckDirection::check_Down);
+			checker[0] = board.getChecker(coordinates, CheckDirection::down, 1);
+			if(checker[0] != 0){
+				length[0] = board.countCheckersInLine(Coordinates(coordinates).move(CheckDirection::down), checker[0], CheckDirection::down);
 				// score add
-				if(checker[0] == Checkers::Player1Checker){
+				if(checker[0] == 1){
 					switch (length[0]){
 						case 3:
 							score += 3000;
@@ -151,7 +151,7 @@ namespace c4game{
 							break;
 						default: break;
 					}
-				}else if(checker[0] == Checkers::Player2Checker){
+				}else if(checker[0] == 2){
 					switch (length[0]){
 						case 3:
 							score += 5000;
@@ -172,19 +172,19 @@ namespace c4game{
 			// end y( | ) axis check
 			// axes(x( - ), xy( / ), yx( \ )) check
 			Coordinates movedCoordinates;
-			for (const CheckDirection (&axis)[2] : CHECK_AXES) { 
+			for (const CheckDirection (&axis)[2] : (CheckDirection[3][2]){{CheckDirection::right, CheckDirection::left}, {CheckDirection::downLeft, CheckDirection::upRight}, {CheckDirection::downRight, CheckDirection::upLeft}}){ 
 				for(int i = 0; i < 2; i++){
-					checker[i] = board.tryGetChecker(coordinates, axis[i], 1);
-					length[i] = (checker[i] != Checkers::none?board.countCheckersInLine(Coordinates(coordinates).move(axis[i]), checker[i], axis[i]):0);
+					checker[i] = board.getChecker(coordinates, axis[i], 1);
+					length[i] = (checker[i] != 0?board.countCheckersInLine(Coordinates(coordinates).move(axis[i]), checker[i], axis[i]):0);
 					movedCoordinates = Coordinates(coordinates).move(axis[i], length[i] + 1);
 					block[i] = true;
-					if(board.isInsideBoard(movedCoordinates) && board.tryGetChecker(movedCoordinates) == Checkers::none)
+					if(board.isInsideBoard(movedCoordinates) && board.getChecker(movedCoordinates) == 0)
 						block[i] = false;
 				}
 				// score add
 				if(checker[0] == checker[1]){
 					switch (checker[0]){
-						case Checkers::Player1Checker:
+						case 1:
 							switch (length[0] + length[1]){
 								case 3:
 									score += 3000;
@@ -202,7 +202,7 @@ namespace c4game{
 								default: break;
 							}
 							break;
-						case Checkers::Player2Checker:
+						case 2:
 							switch (length[0] + length[1]){
 								case 3:
 									score += 5000;
@@ -222,7 +222,7 @@ namespace c4game{
 				}else{
 					for(int i = 0; i < 2; i++){
 						switch (checker[i]){
-							case Checkers::Player1Checker:
+							case 1:
 								switch (length[i]){
 									case 3:
 										score += 3000;
@@ -240,7 +240,7 @@ namespace c4game{
 									default: break;
 								}
 								break;
-							case Checkers::Player2Checker:
+							case 2:
 								switch (length[i]){
 									case 3:
 										score += 5000;

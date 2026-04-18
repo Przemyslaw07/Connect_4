@@ -26,11 +26,6 @@ namespace c4game{
         easy = 2,
         medium = 3
     };
-    enum struct Players{
-        none = 0,
-        player1 = 1,
-        player2 = 2
-    };
     class BasePlayer{
         protected:
             inline static std::unordered_map<DifficultyLevel, std::function<std::unique_ptr<BasePlayer>()>> playerRegistry{};

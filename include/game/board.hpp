@@ -5,72 +5,70 @@
 #include <c4string.hpp>
 #include "player.hpp"
 
+#include <cassert>
+
 namespace c4game{
-    enum struct Checkers{
-        none = 0,
-        Player1Checker = 1, //red
-        Player2Checker = 2 //yellow
-    };
-    enum struct BoardState{
-        gameReady = 0,
-        gameOn = 1,
-        gameOver_Win = 2,
-        gameOver_Draw = 3,
-        gameOver_Quit = 4
-    };
     enum struct CheckDirection{
-        check_Up = 0,
-        check_Down = 1,
-        check_Right = 2,
-        check_Left = 3,
-        check_UpRight = 4,
-        check_UpLeft = 5,
-        check_DownRight = 6,
-        check_DownLeft = 7
-    };
-    constexpr CheckDirection CHECK_AXES[3][2]{
-        {CheckDirection::check_Right, CheckDirection::check_Left}, 
-        {CheckDirection::check_DownLeft, CheckDirection::check_UpRight}, 
-        {CheckDirection::check_DownRight, CheckDirection::check_UpLeft}
+        up = 0,
+        down = 1,
+        right = 2,
+        left = 3,
+        upRight = 4,
+        upLeft = 5,
+        downRight = 6,
+        downLeft = 7
     };
     struct Coordinates{
         int x;
         int y;
-        Coordinates& move(CheckDirection direction, int offset = 1);
+        Coordinates& move(CheckDirection direction, int offset = 1) noexcept;
     };
     class Board{
         public:
-            static constexpr Coordinates BOARD_SIZE{7, 6};
+            static constexpr Coordinates SIZE{7, 6};
+            class{
+                Colors playerColor[2]{Colors::red, Colors::yellow};
+                Colors boardColor{Colors::blue};
+                public:
+                    inline Colors& getPlayerColor(int index) noexcept{ assert((index >= 1 || index <= 2) && "Wrong player index"); return playerColor[index - 1]; };
+                    inline Colors& getBoardColor() noexcept{ return boardColor; }
+            } colors;
 
-            Board();
+	        /* copy and move constructors (maybe to be added)
             Board(const Board&);
             Board& operator=(const Board&);
             Board(Board&&) noexcept;
             Board& operator=(Board&&) noexcept;
+            */
+            Board(){ clear(); }
+            Board(const Board&) = delete;
+            Board& operator=(const Board&) = delete;
+            Board(Board&&) = delete;
+            Board& operator=(Board&&) = delete;
 
-            BoardState dropChecker(int x, Checkers checker);
+            // returns true if game ended
+            bool dropChecker(int x, int player) noexcept;
+            inline bool isBoardFull() const noexcept{ for(int i = 0; i < SIZE.x; i++) if(getNextEmpty(i) != -1) return false; return true; }
+            // clears board data
+            void clear() noexcept;
+            // if full or wrong coordinates: -1
+            inline int getNextEmpty(int x) const noexcept{ if(x >= 0 && x < SIZE.x) return emptySpot[x]; return -1; }
+            // displays the board
             void display(bool clearConsole);
-            void clear();
-            void startGame() noexcept;
-            BoardState getStatus() const { return status; }
-            Checkers getChecker(Coordinates coordinates) const;
-            Checkers tryGetChecker(Coordinates coordinates) const; // try get checker if failed return Checker::none
-            Checkers getChecker(Coordinates coordinates, CheckDirection direction, int offset) const;
-            Checkers tryGetChecker(Coordinates coordinates, CheckDirection direction, int offset) const;
-            int countCheckersInLine(Coordinates coordinates, Checkers checker, CheckDirection direction, bool countOrigin = true) const;
-            int getNextEmpty(int x) const; // if full or wrong coordinates: -1
-            bool isBoardFull() const;
-            bool isInsideBoard(Coordinates coordinates) const;
-
-            inline Colors& getPlayerColor(Players player){ return playerColor[(player == Players::player1 ? 0 : 1)]; }
-            inline Colors& getBoardColor(){ return boardColor; }
+            // counts checkers in line from coordinates in direction
+            int countCheckersInLine(Coordinates coordinates, int player, CheckDirection direction, bool countOrigin = true) const noexcept;
+            // checks checker at coordinates; returns -1 if off of the board
+            int getChecker(Coordinates coordinates) const noexcept;
+            // checks checker at coordinates moved in direction by offset; returns -1 if off of the board
+            int getChecker(Coordinates coordinates, CheckDirection direction, int offset) const noexcept;
+            // checks if coordinates are in the board
+            inline bool isInsideBoard(Coordinates coordinates) const noexcept{ if(coordinates.x >= 0 && coordinates.x < SIZE.x && coordinates.y >= 0 && coordinates.y < SIZE.y)	return true; return false; }
         private:
-			Checkers board[BOARD_SIZE.x][BOARD_SIZE.y]; // spots form 0 to WIDTH/HEIGHT - 1
-			int columnEmptySpot[BOARD_SIZE.x]; // next spot in column that have none checker (if column full value: -1)
-            BoardState status;
-            Colors playerColor[2]{Colors::red, Colors::yellow};
-            Colors boardColor{Colors::blue};
-
-            BoardState checkBoardInfo(Checkers checker, Coordinates coordinates);
+            // spots form 0 to WIDTH/HEIGHT - 1
+            int board[SIZE.x][SIZE.y];
+            // next spot in column that have none checker (if column full value: -1)
+            int emptySpot[SIZE.x];
+            // checks if game ended
+            bool isGameEnded(int player, Coordinates coordinates) const noexcept;
     };
 }//namespace c4game

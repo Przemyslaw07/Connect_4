@@ -18,11 +18,11 @@ namespace c4game{
         AppStatus appStatus{AppStatus::preparingGame};
         Board board{};
         std::unique_ptr<BasePlayer> playersDifficulty[2]{nullptr, nullptr};
-        Players currentPlayer{Players::none};
-        Players winner{Players::none};
-        void toggleCurrentPlayer();
-        void setPlayerDifficulty(Players player);
-        void setPlayerColor(Players player);
+        int currentPlayer{0};
+        int winner{0};
+        inline void toggleCurrentPlayer() noexcept{ currentPlayer = currentPlayer == 1 ? 2 : 1; }
+        void setPlayerDifficulty(int player);
+        void setPlayerColor(int player);
         void setStartingPlayer();
         void setBoardColor();
         void prepareGame();
