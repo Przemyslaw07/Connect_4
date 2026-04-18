@@ -5,53 +5,34 @@
 #include <terminalController.hpp>
 #include <c4string.hpp>
 
-#include <vector>
 #include <memory>
 
 namespace c4game{
     enum struct AppStatus{
-        close,
-        open,
-        changeSettings
-    };
-	enum struct GameTypes{
-		singlePlayer,
-		multiPlayer,
-		simulation
-	};
-    c4string getGameTypeName(GameTypes gameType);
-    struct AppSettings{
-        bool areSettingsSet();
-        bool isAppStatus(AppStatus appStatus);
-        bool isGameTypes(GameTypes gameType);
-        void setAppStatus(AppStatus appStatus);
-        void setGameType(GameTypes gameType);
-        void clear();
-        GameTypes getGameType() const { return *gameType; }
-        AppStatus getAppStatus() const { return *appStatus; }
-        AppSettings() : appStatus{nullptr}, gameType{nullptr}{};
-        ~AppSettings();
-        private:
-            AppStatus* appStatus;
-            GameTypes* gameType;
+        shouldClose,
+        preparingGame,
+        inGame,
+        gameEnded
     };
     class Connect4App{
+        AppStatus appStatus{AppStatus::preparingGame};
+        Board board{};
+        std::unique_ptr<BasePlayer> playersDifficulty[2]{nullptr, nullptr};
+        int currentPlayer{0};
+        int winner{0};
+        inline void toggleCurrentPlayer() noexcept{ currentPlayer = currentPlayer == 1 ? 2 : 1; }
+        void setPlayerDifficulty(int player);
+        void setPlayerColor(int player);
+        void setStartingPlayer();
+        void setBoardColor();
+        void prepareGame();
+        void gameLoop();
+        void gameEnded();
         public:
-            Connect4App();
-            void run();
-
+            Connect4App() = default;
             Connect4App(const Connect4App&) = delete;
             Connect4App& operator=(const Connect4App&) = delete;
-        private:
-            AppSettings appSettings{};
-            std::vector<std::unique_ptr<BasePlayer>> players{};
-            int currentPlayer;
-            Board board{};
 
-            void setSettings();
-            void gameLoop();
-            void changeSettings();
-            void endGameMessage();
-            void nextGame();
+            void run();
     };
 }// namespace c4game

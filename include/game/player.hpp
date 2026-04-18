@@ -1,25 +1,39 @@
 #pragma once
 
-#include "board.hpp"
 #include <terminalController.hpp>
 
 #include <memory>
 #include <ctime>
-#include <vector>
+#include <functional>
+#include <map>
+
+/*
+Macro that binds player class to enum value
+Must be called in every player class (as private member)
+*/
+#define REGISTER_PLAYER(ClassName, EnumValue) \
+    inline static bool register_##ClassName = ([](){ \
+            RegisterPlayer(EnumValue, [](){ return std::make_unique<ClassName>(); }); \
+            return true; })();
 
 namespace c4game{
+//Forward declarations
+    class Board;
+//declarations
     enum struct DifficultyLevel{
         player = 0,
         veryeasy = 1,
         easy = 2,
         medium = 3
     };
-
     class BasePlayer{
+        protected:
+            inline static std::unordered_map<DifficultyLevel, std::function<std::unique_ptr<BasePlayer>()>> playerRegistry{};
+            static void RegisterPlayer(DifficultyLevel difficulty, std::function<std::unique_ptr<BasePlayer>()>&& createFunction){ playerRegistry[difficulty] = std::forward<decltype(createFunction)>(createFunction); }
         public:
             static std::unique_ptr<BasePlayer> createPlayer(DifficultyLevel difficultyLevel);
-            virtual int chooseCol(Board& board) = 0;
-            virtual c4string getDifficultyName() = 0;
+            virtual int chooseCol(const Board& board) = 0;
+            virtual c4string getDifficultyName() const noexcept = 0;
             virtual ~BasePlayer() = default;
     };
     /*
@@ -27,18 +41,20 @@ namespace c4game{
     Player chooses where to drop checker
     */
     class Player : public BasePlayer{
+        REGISTER_PLAYER(Player, DifficultyLevel::player)
         public:
-            int chooseCol(Board& board);
-            c4string getDifficultyName();
+            int chooseCol(const Board& board) override;
+            c4string getDifficultyName() const noexcept override { return "Player"; }
     };
     /*
     VeryEasyBot:
     Checks how many checkers there are around the spot and drops checker where the number is the highest
     */
     class VeryEasyBot : public BasePlayer{
+        REGISTER_PLAYER(VeryEasyBot, DifficultyLevel::veryeasy)
         public:
-            int chooseCol(Board& board);
-            c4string getDifficultyName();
+            int chooseCol(const Board& board) override;
+            c4string getDifficultyName() const noexcept override { return "Very Easy"; }
     };
     /*
     EasyBot:
@@ -55,9 +71,10 @@ namespace c4game{
             3 <- +70
     */
     class EasyBot : public BasePlayer{
+        REGISTER_PLAYER(EasyBot, DifficultyLevel::easy)
         public:
-            int chooseCol(Board& board);
-            c4string getDifficultyName();
+            int chooseCol(const Board& board) override;
+            c4string getDifficultyName() const noexcept override { return "Easy"; }
     };
     /*
     MediumBot:
@@ -90,8 +107,9 @@ namespace c4game{
                 3 <- +5000
     */
     class MediumBot : public BasePlayer{
+        REGISTER_PLAYER(MediumBot, DifficultyLevel::medium)
         public:
-            int chooseCol(Board& board);
-            c4string getDifficultyName();
+            int chooseCol(const Board& board) override;
+            c4string getDifficultyName() const noexcept override { return "Medium"; }
     };
 } // namespace c4game
